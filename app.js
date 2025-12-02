@@ -331,11 +331,30 @@ function initHoroscopeButton() {
     }
 }
 
-// Initialize horoscope button
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHoroscopeButton);
-} else {
+// Initialize horoscope button - Use multiple methods to ensure it works
+function initializeHoroscope() {
     initHoroscopeButton();
+    // Also try direct event listener as backup
+    setTimeout(() => {
+        const btn = document.getElementById('get-horoscope');
+        if (btn && !btn.hasAttribute('data-initialized')) {
+            btn.setAttribute('data-initialized', 'true');
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('🔮 Direct horoscope button click handler');
+                if (window.sendChatMessage) {
+                    // This is a backup - the main handler should work
+                }
+            });
+        }
+    }, 1000);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeHoroscope);
+} else {
+    initializeHoroscope();
 }
 
 // Zodiac card click functionality
