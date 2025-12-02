@@ -367,9 +367,14 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Compatibility checker
-const compatibilityBtn = document.getElementById('check-compatibility');
-if (compatibilityBtn) {
-    compatibilityBtn.addEventListener('click', () => {
+function initCompatibilityChecker() {
+    const compatibilityBtn = document.getElementById('check-compatibility');
+    if (compatibilityBtn) {
+        console.log('✅ Compatibility button found');
+        compatibilityBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔮 Check Compatibility button clicked!');
     const sign1 = document.getElementById('sign1').value;
     const sign2 = document.getElementById('sign2').value;
     const resultBox = document.getElementById('compatibility-result');
@@ -414,13 +419,28 @@ if (compatibilityBtn) {
         </div>
     `;
     resultBox.classList.add('show');
-    });
+        });
+    } else {
+        console.error('❌ Compatibility button not found!');
+    }
+}
+
+// Initialize compatibility checker
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCompatibilityChecker);
+} else {
+    initCompatibilityChecker();
 }
 
 // Birth chart generator
-const chartBtn = document.getElementById('generate-chart');
-if (chartBtn) {
-    chartBtn.addEventListener('click', () => {
+function initBirthChartGenerator() {
+    const chartBtn = document.getElementById('generate-chart');
+    if (chartBtn) {
+        console.log('✅ Birth chart button found');
+        chartBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔮 Generate Chart button clicked!');
     const birthDate = document.getElementById('birth-date').value;
     const birthTime = document.getElementById('birth-time').value;
     const birthLocation = document.getElementById('birth-location').value;
@@ -469,7 +489,17 @@ if (chartBtn) {
     
     // Draw simple astrological chart
     drawChart(canvas, sign);
-    });
+        });
+    } else {
+        console.error('❌ Birth chart button not found!');
+    }
+}
+
+// Initialize birth chart generator
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBirthChartGenerator);
+} else {
+    initBirthChartGenerator();
 }
 
 function drawChart(canvas, sign) {
