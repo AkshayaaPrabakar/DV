@@ -1228,6 +1228,8 @@ if (typeof API_CONFIG !== 'undefined' && API_CONFIG.apiKey) {
     console.log('🔑 API Key:', API_CONFIG.apiKey.substring(0, 10) + '...');
     console.log('🌐 Endpoint:', API_CONFIG.endpoint);
     console.log('🤖 Model:', API_CONFIG.model);
+    console.log('📚 The chatbot can now answer ANY astrology question using Gemini AI!');
+    console.log('💡 Try asking about: signs, planets, houses, aspects, transits, compatibility, birth charts, moon phases, retrogrades, and more!');
 } else {
     console.warn('⚠️ API_CONFIG not found or API key missing. Chat will use fallback responses.');
 }
