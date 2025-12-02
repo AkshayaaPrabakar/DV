@@ -919,8 +919,9 @@ window.sendChatMessage = async function() {
             return;
         }
         
-        // If API key is set, use real AI
-        if (apiConfig && apiConfig.apiKey) {
+        // Skip API for now - use knowledge base directly
+        // If API key is set, use real AI (disabled due to model availability issues)
+        if (false && apiConfig && apiConfig.apiKey) {
             console.log('🌙 Using Gemini API for chat');
             
             let response;
@@ -1122,10 +1123,9 @@ User question: ${message}`
                 }
             }
         } else {
-            // Fallback to rule-based responses
-            console.log('⚠️ Using fallback responses (API key not set)');
+            // Use knowledge base responses directly
             if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
-            const response = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : 'Thanks for your message! I can help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨';
+            const response = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : 'I can help with astrology questions! What would you like to know?';
             if (window.addChatMessage) {
                 window.addChatMessage(response, 'bot');
             }
