@@ -62,10 +62,10 @@
         </div>
     </div>
 
-    <!-- Premium Modal -->
+    <!-- Premium Modal (for upgrade buttons) -->
     <div id="premium-modal" class="modal">
         <div class="modal-content">
-            <span class="close-modal">&times;</span>
+            <span class="close-modal" onclick="document.getElementById('premium-modal').style.display='none'" title="Close">&times;</span>
             <h2>🌟 Upgrade to Premium</h2>
             <div class="pricing-plans">
                 <div class="plan-card">
@@ -114,7 +114,6 @@
                 <p class="subtitle">Discover Your Astrological Journey</p>
                 <div class="user-status">
                     <span id="user-tier" class="tier-badge free">Free</span>
-                    <button id="upgrade-header" class="btn-upgrade">Upgrade to Premium</button>
                 </div>
             </div>
         </header>
@@ -126,7 +125,7 @@
             <button class="tab-btn" data-tab="chart">Birth Chart</button>
             <button class="tab-btn" data-tab="relationship">Relationship Advice</button>
             <button class="tab-btn" data-tab="mercury">Mercury Retrograde</button>
-            <button class="tab-btn" data-tab="insights">Data Insights</button>
+            <button class="tab-btn" data-tab="insights">Premium Features</button>
         </nav>
 
         <main>
@@ -397,25 +396,78 @@
 
             <!-- Premium Features Section -->
             <section id="insights" class="tab-content">
-                <h2>Premium Features</h2>
+                <h2>🌟 Upgrade to Premium</h2>
                 
-                <div class="ai-features">
-                    <h3>AI-Powered Features</h3>
-                    <div class="feature-grid">
-                        <div class="feature-card">
-                            <div class="feature-icon">🤖</div>
-                            <h4>AI Personalization</h4>
-                            <p>Get personalized horoscopes based on your unique astrological profile and preferences. Chat with our AI cosmic guide for instant answers!</p>
+                <div class="premium-section-content">
+                    <div class="current-status">
+                        <div class="status-card">
+                            <h3>Your Current Plan</h3>
+                            <div id="current-plan-display" class="plan-display">
+                                <span id="user-tier-display" class="tier-badge free">Free</span>
+                                <p id="plan-details">You're on the free plan with limited features.</p>
+                            </div>
                         </div>
-                        <div class="feature-card">
-                            <div class="feature-icon">📱</div>
-                            <h4>Spiritual Super-App</h4>
-                            <p>All-in-one platform combining astrology, meditation, and spiritual guidance. Everything you need in one place.</p>
+                    </div>
+                    
+                    <div class="pricing-section">
+                        <h3>Choose Your Plan</h3>
+                        <div class="pricing-plans-inline">
+                            <div class="plan-card-inline">
+                                <h3>Monthly</h3>
+                                <div class="price">$9.99<span>/month</span></div>
+                                <ul>
+                                    <li>✓ Unlimited horoscopes</li>
+                                    <li>✓ AI-powered chat</li>
+                                    <li>✓ Detailed birth charts</li>
+                                    <li>✓ Relationship advice</li>
+                                    <li>✓ Mercury retrograde alerts</li>
+                                </ul>
+                                <button class="btn-subscribe" data-plan="monthly">Subscribe</button>
+                            </div>
+                            <div class="plan-card-inline featured">
+                                <div class="popular-badge">Most Popular</div>
+                                <h3>Yearly</h3>
+                                <div class="price">$79.99<span>/year</span></div>
+                                <div class="savings">Save 33%</div>
+                                <ul>
+                                    <li>✓ Everything in Monthly</li>
+                                    <li>✓ Priority support</li>
+                                    <li>✓ Exclusive content</li>
+                                    <li>✓ Early access to features</li>
+                                </ul>
+                                <button class="btn-subscribe" data-plan="yearly">Subscribe</button>
+                            </div>
+                            <div class="plan-card-inline">
+                                <h3>Pay-Per-Consultation</h3>
+                                <div class="price">$4.99<span>/session</span></div>
+                                <ul>
+                                    <li>✓ One-time detailed reading</li>
+                                    <li>✓ Personalized advice</li>
+                                    <li>✓ Downloadable report</li>
+                                </ul>
+                                <button class="btn-subscribe" data-plan="consultation">Buy Now</button>
+                            </div>
                         </div>
-                        <div class="feature-card">
-                            <div class="feature-icon">💰</div>
-                            <h4>Modern Monetization</h4>
-                            <p>Freemium model with premium features, subscriptions, and personalized consultations. Choose what works for you!</p>
+                    </div>
+                    
+                    <div class="ai-features">
+                        <h3>Premium Features</h3>
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <div class="feature-icon">🤖</div>
+                                <h4>AI Personalization</h4>
+                                <p>Get personalized horoscopes based on your unique astrological profile and preferences. Chat with our AI cosmic guide for instant answers!</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">📱</div>
+                                <h4>Spiritual Super-App</h4>
+                                <p>All-in-one platform combining astrology, meditation, and spiritual guidance. Everything you need in one place.</p>
+                            </div>
+                            <div class="feature-card">
+                                <div class="feature-icon">💰</div>
+                                <h4>Modern Monetization</h4>
+                                <p>Freemium model with premium features, subscriptions, and personalized consultations. Choose what works for you!</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -573,26 +625,79 @@
                     };
                 }
                 
-                // Send message
+                // Send message - Make sure this works
                 const sendBtn = document.getElementById('send-chat');
                 const chatInput = document.getElementById('chat-input');
+                
+                console.log('Send button found:', !!sendBtn);
+                console.log('Chat input found:', !!chatInput);
+                
                 if (sendBtn) {
                     sendBtn.onclick = function(e) {
                         e.preventDefault();
+                        e.stopPropagation();
+                        console.log('Send button clicked!');
+                        
+                        const message = chatInput ? chatInput.value.trim() : '';
+                        if (!message) {
+                            console.log('No message to send');
+                            return;
+                        }
+                        
+                        console.log('Sending message:', message);
+                        
+                        // Call sendChatMessage if available, otherwise use fallback
                         if (window.sendChatMessage) {
                             window.sendChatMessage();
+                        } else {
+                            console.error('sendChatMessage function not available, using fallback');
+                            // Fallback: add message directly
+                            if (chatInput) {
+                                const messagesContainer = document.getElementById('chat-messages');
+                                if (messagesContainer) {
+                                    // Add user message
+                                    const userMsg = document.createElement('div');
+                                    userMsg.className = 'message user-message';
+                                    userMsg.innerHTML = `
+                                        <div class="message-avatar">👤</div>
+                                        <div class="message-content"><p>${message}</p></div>
+                                    `;
+                                    messagesContainer.appendChild(userMsg);
+                                    
+                                    // Add bot response
+                                    setTimeout(() => {
+                                        const botMsg = document.createElement('div');
+                                        botMsg.className = 'message bot-message';
+                                        botMsg.innerHTML = `
+                                            <div class="message-avatar"><img src="image copy.png" alt="Bot"></div>
+                                            <div class="message-content"><p>Thanks for your message! I'm here to help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨</p></div>
+                                        `;
+                                        messagesContainer.appendChild(botMsg);
+                                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                                    }, 500);
+                                    
+                                    chatInput.value = '';
+                                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                                }
+                            }
                         }
                     };
+                } else {
+                    console.error('Send button not found!');
                 }
+                
                 if (chatInput) {
                     chatInput.onkeypress = function(e) {
                         if (e.key === 'Enter') {
                             e.preventDefault();
-                            if (window.sendChatMessage) {
-                                window.sendChatMessage();
+                            console.log('Enter key pressed in chat');
+                            if (sendBtn) {
+                                sendBtn.click();
                             }
                         }
                     };
+                } else {
+                    console.error('Chat input not found!');
                 }
                 
                 // 2. TAB SWITCHING

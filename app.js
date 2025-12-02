@@ -564,6 +564,25 @@ function updateUI() {
         countEl.textContent = userState.horoscopeCount;
     }
     
+    // Update premium section display
+    const tierDisplay = document.getElementById('user-tier-display');
+    const planDetails = document.getElementById('plan-details');
+    if (tierDisplay) {
+        if (userState.tier === 'premium') {
+            tierDisplay.textContent = 'Premium';
+            tierDisplay.className = 'tier-badge premium';
+            if (planDetails) {
+                planDetails.textContent = `You're on the ${userState.subscriptionType || 'premium'} plan with full access to all features!`;
+            }
+        } else {
+            tierDisplay.textContent = 'Free';
+            tierDisplay.className = 'tier-badge free';
+            if (planDetails) {
+                planDetails.textContent = 'You\'re on the free plan with limited features. Upgrade to unlock premium features!';
+            }
+        }
+    }
+    
     // Show/hide premium features
     const relationshipPremium = document.getElementById('relationship-premium');
     if (relationshipPremium) {
@@ -602,13 +621,21 @@ loadUserState();
 
 // API Key Configuration (uses config.js, can be overridden by userState)
 if (typeof API_CONFIG !== 'undefined') {
-    API_CONFIG.apiKey = userState.apiKey || API_CONFIG.apiKey;
+    // Use API key from config.js (already set) or allow user override
+    if (userState.apiKey) {
+        API_CONFIG.apiKey = userState.apiKey;
+    }
+    // Ensure API type is set
+    if (!API_CONFIG.apiType && API_CONFIG.endpoint.includes('generativelanguage.googleapis.com')) {
+        API_CONFIG.apiType = 'google';
+    }
 } else {
     // Fallback if config.js not loaded
     var API_CONFIG = {
-        apiKey: userState.apiKey || null,
-        endpoint: 'https://api.openai.com/v1/chat/completions',
-        model: 'gpt-3.5-turbo'
+        apiKey: userState.apiKey || 'AIzaSyDfBKhPWw7-2LzU_csvdVm-4S2pGNco5Bk',
+        endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+        model: 'gemini-pro',
+        apiType: 'google'
     };
 }
 
@@ -760,69 +787,127 @@ window.sendChatMessage = async function() {
     console.log('Sending message:', message);
     
     // Add user message to chat
-    addChatMessage(message, 'user');
+    if (window.addChatMessage) {
+        window.addChatMessage(message, 'user');
+    } else {
+        console.error('addChatMessage function not found');
+    }
     input.value = '';
     
     // Show typing indicator
-    const typingId = addTypingIndicator();
+    const typingId = window.addTypingIndicator ? window.addTypingIndicator() : null;
     
     try {
         // If API key is set, use real AI
         if (API_CONFIG && API_CONFIG.apiKey) {
             console.log('Using API for chat');
-            const response = await fetch(API_CONFIG.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${API_CONFIG.apiKey}`
-                },
-                body: JSON.stringify({
-                    model: API_CONFIG.model,
-                    messages: [
-                        {
-                            role: 'system',
-                            content: 'You are a friendly astrology expert and cosmic guide. Provide helpful, personalized astrological advice. Keep responses concise and engaging.'
-                        },
-                        {
-                            role: 'user',
-                            content: message
+            
+            let response;
+            let data;
+            
+            // Check if using Google Gemini API
+            if (API_CONFIG.apiType === 'google' || API_CONFIG.endpoint.includes('generativelanguage.googleapis.com')) {
+                // Google Gemini API format
+                const apiUrl = `${API_CONFIG.endpoint}?key=${API_CONFIG.apiKey}`;
+                response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: `You are a friendly astrology expert and cosmic guide. Provide helpful, personalized astrological advice. Keep responses concise and engaging (under 200 words).\n\nUser question: ${message}`
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.7,
+                            maxOutputTokens: 200
                         }
-                    ],
-                    max_tokens: 200
-                })
-            });
-            
-            if (!response.ok) {
-                throw new Error('API request failed');
-            }
-            
-            const data = await response.json();
-            removeTypingIndicator(typingId);
-            if (data.choices && data.choices[0] && data.choices[0].message) {
-                addChatMessage(data.choices[0].message.content, 'bot');
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Google API error:', errorText);
+                    throw new Error('API request failed');
+                }
+                
+                data = await response.json();
+                if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
+                
+                if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
+                    const botResponse = data.candidates[0].content.parts[0].text;
+                    if (window.addChatMessage) {
+                        window.addChatMessage(botResponse, 'bot');
+                    }
+                } else {
+                    throw new Error('Invalid API response format');
+                }
             } else {
-                throw new Error('Invalid API response');
+                // OpenAI API format (fallback)
+                response = await fetch(API_CONFIG.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_CONFIG.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: API_CONFIG.model,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are a friendly astrology expert and cosmic guide. Provide helpful, personalized astrological advice. Keep responses concise and engaging.'
+                            },
+                            {
+                                role: 'user',
+                                content: message
+                            }
+                        ],
+                        max_tokens: 200
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+                
+                data = await response.json();
+                if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    if (window.addChatMessage) {
+                        window.addChatMessage(data.choices[0].message.content, 'bot');
+                    }
+                } else {
+                    throw new Error('Invalid API response');
+                }
             }
         } else {
             // Fallback to rule-based responses
             console.log('Using fallback responses');
-            removeTypingIndicator(typingId);
-            const response = generateAstrologyResponse(message);
-            addChatMessage(response, 'bot');
+            if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
+            const response = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : 'Thanks for your message! I can help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨';
+            if (window.addChatMessage) {
+                window.addChatMessage(response, 'bot');
+            }
         }
     } catch (error) {
         console.error('Chat error:', error);
-        removeTypingIndicator(typingId);
-        addChatMessage('I apologize, but I\'m having trouble connecting right now. Please try again later or check your API configuration. For now, I can help with basic astrology questions!', 'bot');
+        if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
+        if (window.addChatMessage) {
+            window.addChatMessage('I apologize, but I\'m having trouble connecting right now. Please try again later or check your API configuration. For now, I can help with basic astrology questions!', 'bot');
+        }
     }
 };
 
-function addChatMessage(text, type) {
+window.addChatMessage = function(text, type) {
     const messagesContainer = document.getElementById('chat-messages');
     if (!messagesContainer) {
         console.error('Chat messages container not found');
         return;
     }
+    
+    console.log('Adding chat message:', text, type);
     
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${type}-message`;
@@ -841,6 +926,9 @@ function addChatMessage(text, type) {
         avatar.style.display = 'flex';
         avatar.style.alignItems = 'center';
         avatar.style.justifyContent = 'center';
+        avatar.style.width = '32px';
+        avatar.style.height = '32px';
+        avatar.style.fontSize = '20px';
         avatar.textContent = '👤';
     }
     
@@ -858,10 +946,12 @@ function addChatMessage(text, type) {
     setTimeout(() => {
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }, 100);
-}
+};
 
-function addTypingIndicator() {
+window.addTypingIndicator = function() {
     const messagesContainer = document.getElementById('chat-messages');
+    if (!messagesContainer) return null;
+    
     const typingDiv = document.createElement('div');
     typingDiv.className = 'message bot-message typing-indicator';
     typingDiv.id = 'typing-' + Date.now();
@@ -883,14 +973,14 @@ function addTypingIndicator() {
     
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
     return typingDiv.id;
-}
+};
 
-function removeTypingIndicator(id) {
+window.removeTypingIndicator = function(id) {
     const typing = document.getElementById(id);
     if (typing) typing.remove();
-}
+};
 
-function generateAstrologyResponse(message) {
+window.generateAstrologyResponse = function(message) {
     const lowerMessage = message.toLowerCase();
     
     if (lowerMessage.includes('horoscope') || lowerMessage.includes('daily')) {
@@ -906,16 +996,21 @@ function generateAstrologyResponse(message) {
     } else {
         return 'I\'m here to help with all things astrology! Try asking about horoscopes, compatibility, zodiac signs, or birth charts. For AI-powered responses, please set up your API key in the settings. 🌟';
     }
-}
+};;
+
+// Also make it available on window
+window.generateAstrologyResponse = generateAstrologyResponse;
 
 // ========== PREMIUM SUBSCRIPTION ==========
 
 // API Key Setup (for user to configure)
 function setupAPIKey() {
-    const apiKey = prompt('Enter your OpenAI API key (or leave blank to use fallback responses):');
+    const apiKey = prompt('Enter your Google Gemini API key (or leave blank to use current key):');
     if (apiKey && apiKey.trim()) {
         userState.apiKey = apiKey.trim();
-        API_CONFIG.apiKey = apiKey.trim();
+        if (typeof API_CONFIG !== 'undefined') {
+            API_CONFIG.apiKey = apiKey.trim();
+        }
         saveUserState();
         alert('API key saved! You can now use AI-powered chat.');
     }
@@ -923,6 +1018,9 @@ function setupAPIKey() {
 
 // Add API key setup to settings (can be called from console or added to UI)
 window.setupAPIKey = setupAPIKey;
+
+// Log that API is configured
+console.log('✅ Google Gemini API configured and ready!');
 
 // Relationship Advice Feature (combined with premium check)
 const relationshipAdviceBtn = document.getElementById('get-relationship-advice');
@@ -984,23 +1082,55 @@ if (relationshipAdviceBtn) {
 
 // Premium modal handlers - Initialize immediately
 function initPremiumModal() {
-    // Close modal button - direct event listener
-    const closeModalBtn = document.querySelector('.close-modal');
-    if (closeModalBtn) {
-        // Remove any existing listeners by cloning
-        const newCloseBtn = closeModalBtn.cloneNode(true);
-        closeModalBtn.parentNode.replaceChild(newCloseBtn, closeModalBtn);
-        
-        newCloseBtn.addEventListener('click', function(e) {
+    // Close modal button - direct event listener with multiple attempts
+    function setupCloseButton() {
+        const closeModalBtn = document.querySelector('.close-modal');
+        if (closeModalBtn) {
+            // Remove any existing listeners by cloning
+            const newCloseBtn = closeModalBtn.cloneNode(true);
+            closeModalBtn.parentNode.replaceChild(newCloseBtn, closeModalBtn);
+            
+            newCloseBtn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const modal = document.getElementById('premium-modal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    console.log('✅ Modal closed via X button');
+                }
+            };
+            
+            // Also add event listener as backup
+            newCloseBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const modal = document.getElementById('premium-modal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    console.log('✅ Modal closed via X button (listener)');
+                }
+            });
+        }
+    }
+    
+    // Try to set up close button immediately and on DOM ready
+    setupCloseButton();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupCloseButton);
+    }
+    
+    // Also use event delegation for close button
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('close-modal') || e.target.closest('.close-modal')) {
             e.preventDefault();
             e.stopPropagation();
             const modal = document.getElementById('premium-modal');
             if (modal) {
                 modal.style.display = 'none';
-                console.log('Modal closed via X button');
+                console.log('✅ Modal closed via event delegation');
             }
-        });
-    }
+        }
+    });
     
     // Close modal when clicking outside (on the backdrop)
     const modal = document.getElementById('premium-modal');
@@ -1009,55 +1139,56 @@ function initPremiumModal() {
             // Only close if clicking directly on the modal backdrop, not on modal-content
             if (e.target === modal) {
                 modal.style.display = 'none';
-                console.log('Modal closed by clicking outside');
+                console.log('✅ Modal closed by clicking outside');
             }
         });
     }
     
-    // Upgrade buttons
-    document.querySelectorAll('.btn-upgrade, .btn-premium, .btn-premium-small, #upgrade-chat, #upgrade-header').forEach(btn => {
-        // Remove existing listeners
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
-        
-        newBtn.addEventListener('click', function(e) {
+    // Upgrade buttons - open modal
+    document.querySelectorAll('.btn-upgrade, .btn-premium, .btn-premium-small, #upgrade-chat').forEach(btn => {
+        btn.onclick = function(e) {
             e.preventDefault();
             e.stopPropagation();
             const modal = document.getElementById('premium-modal');
             if (modal) {
                 modal.style.display = 'block';
                 console.log('Modal opened');
+                // Re-setup close button when modal opens
+                setTimeout(setupCloseButton, 100);
             }
-        });
+        };
     });
     
-    // Subscription button handlers
-    document.querySelectorAll('.btn-subscribe').forEach(btn => {
-        // Remove existing listeners
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
-        
-        newBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const plan = this.getAttribute('data-plan');
-            
-            // In a real app, this would process payment
-            // For demo, we'll just upgrade the user
-            if (confirm(`Upgrade to ${plan} plan? (This is a demo - no payment will be processed)`)) {
-                userState.tier = 'premium';
-                userState.subscriptionType = plan;
-                userState.horoscopeCount = 0; // Reset count
-                saveUserState();
+    // Subscription button handlers - work in both modal and inline
+    function setupSubscribeButtons() {
+        document.querySelectorAll('.btn-subscribe').forEach(btn => {
+            btn.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const plan = this.getAttribute('data-plan');
                 
-                alert('Congratulations! You now have Premium access! 🎉');
-                const modal = document.getElementById('premium-modal');
-                if (modal) {
-                    modal.style.display = 'none';
+                // In a real app, this would process payment
+                // For demo, we'll just upgrade the user
+                if (confirm(`Upgrade to ${plan} plan? (This is a demo - no payment will be processed)`)) {
+                    userState.tier = 'premium';
+                    userState.subscriptionType = plan;
+                    userState.horoscopeCount = 0; // Reset count
+                    saveUserState();
+                    
+                    alert('Congratulations! You now have Premium access! 🎉');
+                    const modal = document.getElementById('premium-modal');
+                    if (modal) {
+                        modal.style.display = 'none';
+                    }
                 }
-            }
+            };
         });
-    });
+    }
+    
+    setupSubscribeButtons();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupSubscribeButtons);
+    }
 }
 
 // Initialize premium modal handlers
