@@ -4,8 +4,8 @@ const API_CONFIG = {
     // Google Gemini API key
     apiKey: 'AIzaSyDfBKhPWw7-2LzU_csvdVm-4S2pGNco5Bk',
     
-    // Google Gemini API endpoint - Using gemini-1.5-flash with correct endpoint
-    endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash',
+    // Google Gemini API endpoint - Using REST API format
+    endpoint: 'https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent',
     model: 'gemini-1.5-flash',
     
     // API type for handling different formats
