@@ -214,47 +214,98 @@ const compatibilityMatrix = {
     pisces: { fire: 55, air: 65, earth: 80, water: 90, aries: 55, leo: 60, sagittarius: 50, gemini: 65, libra: 80, aquarius: 70, taurus: 80, virgo: 85, capricorn: 75, cancer: 90, scorpio: 90, pisces: 85 }
 };
 
-// Tab switching functionality
-document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
+// Tab switching functionality - Initialize immediately and on DOM ready
+window.initTabSwitching = function() {
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    console.log('Initializing tabs, found', tabButtons.length, 'buttons');
+    
+    tabButtons.forEach((btn, index) => {
         const tabName = btn.getAttribute('data-tab');
+        console.log(`Tab ${index}: ${tabName}`);
         
-        // Remove active class from all tabs and content
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        // Remove any existing listeners
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
         
-        // Add active class to clicked tab and corresponding content
-        btn.classList.add('active');
-        document.getElementById(tabName).classList.add('active');
+        newBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const tabName = this.getAttribute('data-tab');
+            console.log('Tab clicked:', tabName);
+            
+            // Remove active class from all tabs and content
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            this.classList.add('active');
+            const targetSection = document.getElementById(tabName);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                console.log('Switched to tab:', tabName);
+            } else {
+                console.error('Tab section not found:', tabName);
+            }
+        });
     });
-});
+};
+
+// Initialize tabs when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.initTabSwitching);
+} else {
+    window.initTabSwitching();
+}
 
 // Horoscope functionality
-document.getElementById('get-horoscope').addEventListener('click', () => {
-    const sign = document.getElementById('horoscope-sign').value;
-    const resultBox = document.getElementById('horoscope-result');
-    
-    if (!sign) {
-        resultBox.innerHTML = '<p style="color: #ff6b6b;">Please select a zodiac sign first.</p>';
-        resultBox.classList.add('show');
+function initHoroscopeButton() {
+    const horoscopeBtn = document.getElementById('get-horoscope');
+    if (horoscopeBtn) {
+        // Remove existing listener
+        const newBtn = horoscopeBtn.cloneNode(true);
+        horoscopeBtn.parentNode.replaceChild(newBtn, horoscopeBtn);
+        
+        newBtn.addEventListener('click', function() {
+            // Check premium/limits
+    if (!canUseFeature('horoscope')) {
+        alert(`You've reached your daily limit of ${userState.horoscopeLimit} horoscopes. Upgrade to Premium for unlimited access!`);
+        document.getElementById('premium-modal').style.display = 'block';
         return;
     }
     
-    const messages = horoscopes[sign];
-    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
-    const signData = zodiacData[sign];
-    
-    resultBox.innerHTML = `
-        <div class="horoscope-text">
-            <h3 style="color: #a8d8ff; margin-bottom: 15px;">${signData.symbol} ${signData.name} - Daily Horoscope</h3>
-            <p>${randomMessage}</p>
-        </div>
-    `;
-    resultBox.classList.add('show');
-});
+            const sign = document.getElementById('horoscope-sign').value;
+            const resultBox = document.getElementById('horoscope-result');
+            
+            if (!sign) {
+                resultBox.innerHTML = '<p style="color: #ff6b6b;">Please select a zodiac sign first.</p>';
+                resultBox.classList.add('show');
+                return;
+            }
+            
+            // Increment count for free users
+            if (userState.tier === 'free') {
+                userState.horoscopeCount++;
+                saveUserState();
+            }
+            
+            const messages = horoscopes[sign];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            const signData = zodiacData[sign];
+            
+            resultBox.innerHTML = `
+                <div class="horoscope-text">
+                    <h3 style="color: #a8d8ff; margin-bottom: 15px;">${signData.symbol} ${signData.name} - Daily Horoscope</h3>
+                    <p>${randomMessage}</p>
+                    ${userState.tier === 'free' ? '<p style="margin-top: 15px; color: #a8d8ff; font-size: 0.9em;">💎 Upgrade to Premium for AI-enhanced personalized horoscopes!</p>' : ''}
+                </div>
+            `;
+            resultBox.classList.add('show');
+        });
+}
 
 // Zodiac card click functionality
-document.querySelectorAll('.zodiac-card').forEach(card => {
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.zodiac-card').forEach(card => {
     card.addEventListener('click', () => {
         const sign = card.getAttribute('data-sign');
         const data = zodiacData[sign];
@@ -277,10 +328,13 @@ document.querySelectorAll('.zodiac-card').forEach(card => {
         // Scroll to detail
         detailBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+    });
 });
 
 // Compatibility checker
-document.getElementById('check-compatibility').addEventListener('click', () => {
+const compatibilityBtn = document.getElementById('check-compatibility');
+if (compatibilityBtn) {
+    compatibilityBtn.addEventListener('click', () => {
     const sign1 = document.getElementById('sign1').value;
     const sign2 = document.getElementById('sign2').value;
     const resultBox = document.getElementById('compatibility-result');
@@ -328,7 +382,9 @@ document.getElementById('check-compatibility').addEventListener('click', () => {
 });
 
 // Birth chart generator
-document.getElementById('generate-chart').addEventListener('click', () => {
+const chartBtn = document.getElementById('generate-chart');
+if (chartBtn) {
+    chartBtn.addEventListener('click', () => {
     const birthDate = document.getElementById('birth-date').value;
     const birthTime = document.getElementById('birth-time').value;
     const birthLocation = document.getElementById('birth-location').value;
@@ -377,7 +433,8 @@ document.getElementById('generate-chart').addEventListener('click', () => {
     
     // Draw simple astrological chart
     drawChart(canvas, sign);
-});
+    });
+}
 
 function drawChart(canvas, sign) {
     const ctx = canvas.getContext('2d');
@@ -453,5 +510,850 @@ function drawChart(canvas, sign) {
 }
 
 // Set today's date as default for birth date input
-document.getElementById('birth-date').setAttribute('max', new Date().toISOString().split('T')[0]);
+document.addEventListener('DOMContentLoaded', () => {
+    const birthDateInput = document.getElementById('birth-date');
+    if (birthDateInput) {
+        birthDateInput.setAttribute('max', new Date().toISOString().split('T')[0]);
+    }
+});
+
+// ========== MONETIZATION & PREMIUM FEATURES ==========
+
+// User subscription state (in real app, this would come from backend)
+let userState = {
+    tier: 'free', // 'free' or 'premium'
+    horoscopeCount: 0,
+    horoscopeLimit: 3,
+    subscriptionType: null, // 'monthly', 'yearly', 'consultation'
+    apiKey: null // Will be set by user
+};
+
+// Load user state from localStorage
+function loadUserState() {
+    const saved = localStorage.getItem('cosmicInsights_userState');
+    if (saved) {
+        userState = { ...userState, ...JSON.parse(saved) };
+    }
+    updateUI();
+}
+
+// Save user state to localStorage
+function saveUserState() {
+    localStorage.setItem('cosmicInsights_userState', JSON.stringify(userState));
+    updateUI();
+}
+
+// Update UI based on user tier
+function updateUI() {
+    const tierBadge = document.getElementById('user-tier');
+    const upgradeBtn = document.getElementById('upgrade-header');
+    
+    if (userState.tier === 'premium') {
+        tierBadge.textContent = 'Premium';
+        tierBadge.className = 'tier-badge premium';
+        if (upgradeBtn) upgradeBtn.style.display = 'none';
+    } else {
+        tierBadge.textContent = 'Free';
+        tierBadge.className = 'tier-badge free';
+        if (upgradeBtn) upgradeBtn.style.display = 'block';
+    }
+    
+    // Update horoscope count
+    const countEl = document.getElementById('horoscope-count');
+    if (countEl) {
+        countEl.textContent = userState.horoscopeCount;
+    }
+    
+    // Show/hide premium features
+    const relationshipPremium = document.getElementById('relationship-premium');
+    if (relationshipPremium) {
+        relationshipPremium.style.display = userState.tier === 'premium' ? 'none' : 'flex';
+    }
+    
+    // Chat is available for all users, but premium notice can be shown
+    const chatPremiumNotice = document.getElementById('chat-premium-notice');
+    if (chatPremiumNotice && userState.tier === 'free') {
+        // Only show if they want to use API features
+        chatPremiumNotice.style.display = 'none';
+    }
+}
+
+// Check if user can use a feature
+function canUseFeature(feature) {
+    if (userState.tier === 'premium') return true;
+    
+    switch(feature) {
+        case 'horoscope':
+            return userState.horoscopeCount < userState.horoscopeLimit;
+        case 'relationship':
+            return false; // Premium only
+        case 'chat':
+            // Allow free users to chat (with fallback responses)
+            return true;
+        default:
+            return true;
+    }
+}
+
+// Initialize user state
+loadUserState();
+
+// ========== CHAT FUNCTIONALITY ==========
+
+// API Key Configuration (uses config.js, can be overridden by userState)
+if (typeof API_CONFIG !== 'undefined') {
+    API_CONFIG.apiKey = userState.apiKey || API_CONFIG.apiKey;
+} else {
+    // Fallback if config.js not loaded
+    var API_CONFIG = {
+        apiKey: userState.apiKey || null,
+        endpoint: 'https://api.openai.com/v1/chat/completions',
+        model: 'gpt-3.5-turbo'
+    };
+}
+
+// Chat window handlers - Initialize immediately and on DOM ready
+window.initChatHandlers = function() {
+    // Open chat from bubble
+    const openChat1 = document.getElementById('open-chat');
+    if (openChat1) {
+        openChat1.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow) {
+                chatWindow.classList.add('active');
+                console.log('Chat window opened');
+            }
+        });
+    }
+    
+    // Open chat from button
+    const openChat2 = document.getElementById('open-chat-btn');
+    if (openChat2) {
+        openChat2.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow) {
+                chatWindow.classList.add('active');
+                console.log('Chat window opened');
+            }
+        });
+    }
+    
+    // Close chat
+    const closeChat = document.getElementById('close-chat');
+    if (closeChat) {
+        closeChat.addEventListener('click', function(e) {
+            e.preventDefault();
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow) {
+                chatWindow.classList.remove('active');
+            }
+        });
+    }
+    
+    // Send message
+    const sendChat = document.getElementById('send-chat');
+    if (sendChat) {
+        sendChat.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Send button clicked');
+            if (window.sendChatMessage) {
+                window.sendChatMessage();
+            } else {
+                console.error('sendChatMessage function not found');
+            }
+        });
+    } else {
+        console.error('Send chat button not found');
+    }
+    
+    // Enter key to send
+    const chatInput = document.getElementById('chat-input');
+    if (chatInput) {
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                console.log('Enter key pressed');
+                if (window.sendChatMessage) {
+                    window.sendChatMessage();
+                }
+            }
+        });
+    } else {
+        console.error('Chat input not found');
+    }
+    
+    // Also make the grandpa image and wrapper clickable
+    const grandpaImage = document.querySelector('.grandpa-image');
+    const grandpaWrapper = document.querySelector('.grandpa-wrapper');
+    const grandpaContainer = document.querySelector('.grandpa-container');
+    
+    if (grandpaImage) {
+        grandpaImage.style.cursor = 'pointer';
+        grandpaImage.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Grandpa image clicked');
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow) {
+                chatWindow.classList.add('active');
+                console.log('Chat window should be open now');
+            } else {
+                console.error('Chat window element not found');
+            }
+        });
+    }
+    
+    if (grandpaWrapper) {
+        grandpaWrapper.style.cursor = 'pointer';
+        grandpaWrapper.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Grandpa wrapper clicked');
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow) {
+                chatWindow.classList.add('active');
+            }
+        });
+    }
+    
+    if (grandpaContainer) {
+        grandpaContainer.addEventListener('click', function(e) {
+            // Only open chat if clicking on the container itself, not on child elements
+            if (e.target === grandpaContainer) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Grandpa container clicked');
+                const chatWindow = document.getElementById('chat-window');
+                if (chatWindow) {
+                    chatWindow.classList.add('active');
+                }
+            }
+        });
+    }
+};
+
+// Initialize chat when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.initChatHandlers);
+} else {
+    window.initChatHandlers();
+}
+
+window.sendChatMessage = async function() {
+    const input = document.getElementById('chat-input');
+    if (!input) {
+        console.error('Chat input not found');
+        return;
+    }
+    
+    const message = input.value.trim();
+    if (!message) {
+        console.log('No message to send');
+        return;
+    }
+    
+    console.log('Sending message:', message);
+    
+    // Add user message to chat
+    addChatMessage(message, 'user');
+    input.value = '';
+    
+    // Show typing indicator
+    const typingId = addTypingIndicator();
+    
+    try {
+        // If API key is set, use real AI
+        if (API_CONFIG && API_CONFIG.apiKey) {
+            console.log('Using API for chat');
+            const response = await fetch(API_CONFIG.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_CONFIG.apiKey}`
+                },
+                body: JSON.stringify({
+                    model: API_CONFIG.model,
+                    messages: [
+                        {
+                            role: 'system',
+                            content: 'You are a friendly astrology expert and cosmic guide. Provide helpful, personalized astrological advice. Keep responses concise and engaging.'
+                        },
+                        {
+                            role: 'user',
+                            content: message
+                        }
+                    ],
+                    max_tokens: 200
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('API request failed');
+            }
+            
+            const data = await response.json();
+            removeTypingIndicator(typingId);
+            if (data.choices && data.choices[0] && data.choices[0].message) {
+                addChatMessage(data.choices[0].message.content, 'bot');
+            } else {
+                throw new Error('Invalid API response');
+            }
+        } else {
+            // Fallback to rule-based responses
+            console.log('Using fallback responses');
+            removeTypingIndicator(typingId);
+            const response = generateAstrologyResponse(message);
+            addChatMessage(response, 'bot');
+        }
+    } catch (error) {
+        console.error('Chat error:', error);
+        removeTypingIndicator(typingId);
+        addChatMessage('I apologize, but I\'m having trouble connecting right now. Please try again later or check your API configuration. For now, I can help with basic astrology questions!', 'bot');
+    }
+};
+
+function addChatMessage(text, type) {
+    const messagesContainer = document.getElementById('chat-messages');
+    if (!messagesContainer) {
+        console.error('Chat messages container not found');
+        return;
+    }
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type}-message`;
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    if (type === 'bot') {
+        const img = document.createElement('img');
+        img.src = 'image copy.png';
+        img.alt = 'Bot';
+        avatar.appendChild(img);
+    } else {
+        // User avatar - simple circle
+        avatar.style.background = 'rgba(168, 216, 255, 0.3)';
+        avatar.style.borderRadius = '50%';
+        avatar.style.display = 'flex';
+        avatar.style.alignItems = 'center';
+        avatar.style.justifyContent = 'center';
+        avatar.textContent = '👤';
+    }
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    const p = document.createElement('p');
+    p.textContent = text;
+    content.appendChild(p);
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+    messagesContainer.appendChild(messageDiv);
+    
+    // Scroll to bottom
+    setTimeout(() => {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }, 100);
+}
+
+function addTypingIndicator() {
+    const messagesContainer = document.getElementById('chat-messages');
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'message bot-message typing-indicator';
+    typingDiv.id = 'typing-' + Date.now();
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    const img = document.createElement('img');
+    img.src = 'image copy.png';
+    img.alt = 'Bot';
+    avatar.appendChild(img);
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    content.innerHTML = '<p>Typing...</p>';
+    
+    typingDiv.appendChild(avatar);
+    typingDiv.appendChild(content);
+    messagesContainer.appendChild(typingDiv);
+    
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return typingDiv.id;
+}
+
+function removeTypingIndicator(id) {
+    const typing = document.getElementById(id);
+    if (typing) typing.remove();
+}
+
+function generateAstrologyResponse(message) {
+    const lowerMessage = message.toLowerCase();
+    
+    if (lowerMessage.includes('horoscope') || lowerMessage.includes('daily')) {
+        return 'Your daily horoscope is available in the "Daily Horoscope" tab! Select your zodiac sign to get personalized insights for today. ✨';
+    } else if (lowerMessage.includes('compatibility') || lowerMessage.includes('relationship')) {
+        return 'Check your compatibility with others in the "Compatibility" tab! You can also get detailed relationship advice in the "Relationship Advice" section. 💕';
+    } else if (lowerMessage.includes('mercury') || lowerMessage.includes('retrograde')) {
+        return 'Mercury retrograde can affect communication and technology. Check the "Mercury Retrograde" tab for current status and advice! ☿';
+    } else if (lowerMessage.includes('zodiac') || lowerMessage.includes('sign')) {
+        return 'Explore all 12 zodiac signs in the "Zodiac Signs" tab! Click on any sign to learn about its traits, element, and more. ⭐';
+    } else if (lowerMessage.includes('birth chart') || lowerMessage.includes('chart')) {
+        return 'Generate your personalized birth chart in the "Birth Chart" tab! Enter your birth date, time, and location for detailed insights. 🔮';
+    } else {
+        return 'I\'m here to help with all things astrology! Try asking about horoscopes, compatibility, zodiac signs, or birth charts. For AI-powered responses, please set up your API key in the settings. 🌟';
+    }
+}
+
+// ========== PREMIUM SUBSCRIPTION ==========
+
+// API Key Setup (for user to configure)
+function setupAPIKey() {
+    const apiKey = prompt('Enter your OpenAI API key (or leave blank to use fallback responses):');
+    if (apiKey && apiKey.trim()) {
+        userState.apiKey = apiKey.trim();
+        API_CONFIG.apiKey = apiKey.trim();
+        saveUserState();
+        alert('API key saved! You can now use AI-powered chat.');
+    }
+}
+
+// Add API key setup to settings (can be called from console or added to UI)
+window.setupAPIKey = setupAPIKey;
+
+// Relationship Advice Feature (combined with premium check)
+const relationshipAdviceBtn = document.getElementById('get-relationship-advice');
+if (relationshipAdviceBtn) {
+    relationshipAdviceBtn.addEventListener('click', () => {
+        // Check premium access first
+        if (!canUseFeature('relationship')) {
+            document.getElementById('premium-modal').style.display = 'block';
+            return;
+        }
+        
+        const yourSign = document.getElementById('your-sign-rel').value;
+        const relType = document.getElementById('relationship-type').value;
+        const resultBox = document.getElementById('relationship-result');
+        
+        if (!yourSign) {
+            resultBox.innerHTML = '<p style="color: #ff6b6b;">Please select your sign first.</p>';
+            resultBox.classList.add('show');
+            return;
+        }
+        
+        const signData = zodiacData[yourSign];
+        const relationshipAdvice = {
+            romantic: [
+                `Your ${signData.name} energy brings passion and ${signData.element === 'Fire' ? 'intensity' : signData.element === 'Water' ? 'deep emotional connection' : signData.element === 'Air' ? 'intellectual stimulation' : 'stability'} to romantic relationships. Focus on open communication and understanding your partner's needs.`,
+                `As a ${signData.name}, you value ${signData.element === 'Fire' ? 'excitement and adventure' : signData.element === 'Water' ? 'emotional security' : signData.element === 'Air' ? 'mental connection' : 'practical partnership'}. In romance, be patient and let relationships develop naturally.`,
+                `Your ${signData.name} nature means you bring ${signData.traits.split(',')[0]} to relationships. Trust your instincts, but also listen to your partner's perspective for a balanced connection.`
+            ],
+            friendship: [
+                `Your ${signData.name} personality makes you a ${signData.element === 'Fire' ? 'loyal and energetic' : signData.element === 'Water' ? 'empathetic and supportive' : signData.element === 'Air' ? 'fun and communicative' : 'reliable and practical'} friend. Focus on maintaining connections through regular communication.`,
+                `As a ${signData.name}, you value ${signData.element === 'Fire' ? 'adventure and spontaneity' : signData.element === 'Water' ? 'deep emotional bonds' : signData.element === 'Air' ? 'intellectual conversations' : 'consistency and reliability'} in friendships. Be open to new connections while nurturing existing ones.`,
+                `Your ${signData.name} traits of ${signData.traits.split(',')[0]} make you a great friend. Remember to balance giving and receiving support in your friendships.`
+            ],
+            family: [
+                `Your ${signData.name} nature brings ${signData.element === 'Fire' ? 'energy and leadership' : signData.element === 'Water' ? 'nurturing and care' : signData.element === 'Air' ? 'communication and harmony' : 'stability and support'} to family relationships. Focus on understanding and patience with family members.`,
+                `As a ${signData.name}, family bonds are important. Your ${signData.traits.split(',')[0]} nature helps create strong family connections. Remember to communicate openly and show appreciation.`,
+                `Your ${signData.name} energy influences family dynamics positively. Use your natural ${signData.element} element traits to foster harmony and understanding at home.`
+            ],
+            work: [
+                `Your ${signData.name} personality makes you a ${signData.element === 'Fire' ? 'dynamic and ambitious' : signData.element === 'Water' ? 'intuitive and collaborative' : signData.element === 'Air' ? 'communicative and innovative' : 'reliable and organized'} colleague. Focus on clear communication and teamwork.`,
+                `As a ${signData.name}, you bring ${signData.traits.split(',')[0]} to the workplace. Build professional relationships through respect, clear boundaries, and mutual support.`,
+                `Your ${signData.name} nature means you work best when you can express your ${signData.element} element energy. Maintain professionalism while staying true to your authentic self.`
+            ]
+        };
+        
+        const advice = relationshipAdvice[relType];
+        const randomAdvice = advice[Math.floor(Math.random() * advice.length)];
+        
+        resultBox.innerHTML = `
+            <div class="zodiac-detail-content">
+                <h3>${signData.symbol} ${signData.name} - ${relType.charAt(0).toUpperCase() + relType.slice(1)} Advice</h3>
+                <p>${randomAdvice}</p>
+                <p style="margin-top: 20px; color: #a8d8ff;"><strong>Remember:</strong> Astrology provides guidance, but every relationship is unique. Trust your intuition and communicate openly.</p>
+        </div>
+    `;
+        resultBox.classList.add('show');
+    });
+}
+
+// Premium modal handlers - Initialize immediately
+function initPremiumModal() {
+    // Close modal button - direct event listener
+    const closeModalBtn = document.querySelector('.close-modal');
+    if (closeModalBtn) {
+        // Remove any existing listeners by cloning
+        const newCloseBtn = closeModalBtn.cloneNode(true);
+        closeModalBtn.parentNode.replaceChild(newCloseBtn, closeModalBtn);
+        
+        newCloseBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const modal = document.getElementById('premium-modal');
+            if (modal) {
+                modal.style.display = 'none';
+                console.log('Modal closed via X button');
+            }
+        });
+    }
+    
+    // Close modal when clicking outside (on the backdrop)
+    const modal = document.getElementById('premium-modal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            // Only close if clicking directly on the modal backdrop, not on modal-content
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                console.log('Modal closed by clicking outside');
+            }
+        });
+    }
+    
+    // Upgrade buttons
+    document.querySelectorAll('.btn-upgrade, .btn-premium, .btn-premium-small, #upgrade-chat, #upgrade-header').forEach(btn => {
+        // Remove existing listeners
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        
+        newBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const modal = document.getElementById('premium-modal');
+            if (modal) {
+                modal.style.display = 'block';
+                console.log('Modal opened');
+            }
+        });
+    });
+    
+    // Subscription button handlers
+    document.querySelectorAll('.btn-subscribe').forEach(btn => {
+        // Remove existing listeners
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        
+        newBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const plan = this.getAttribute('data-plan');
+            
+            // In a real app, this would process payment
+            // For demo, we'll just upgrade the user
+            if (confirm(`Upgrade to ${plan} plan? (This is a demo - no payment will be processed)`)) {
+                userState.tier = 'premium';
+                userState.subscriptionType = plan;
+                userState.horoscopeCount = 0; // Reset count
+                saveUserState();
+                
+                alert('Congratulations! You now have Premium access! 🎉');
+                const modal = document.getElementById('premium-modal');
+                if (modal) {
+                    modal.style.display = 'none';
+                }
+            }
+        });
+    });
+}
+
+// Initialize premium modal handlers
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPremiumModal);
+} else {
+    initPremiumModal();
+}
+    const yourSign = document.getElementById('your-sign-rel').value;
+    const relType = document.getElementById('relationship-type').value;
+    const resultBox = document.getElementById('relationship-result');
+    
+    if (!yourSign) {
+        resultBox.innerHTML = '<p style="color: #ff6b6b;">Please select your sign first.</p>';
+        resultBox.classList.add('show');
+        return;
+    }
+    
+    const signData = zodiacData[yourSign];
+    const relationshipAdvice = {
+        romantic: [
+            `Your ${signData.name} energy brings passion and ${signData.element === 'Fire' ? 'intensity' : signData.element === 'Water' ? 'deep emotional connection' : signData.element === 'Air' ? 'intellectual stimulation' : 'stability'} to romantic relationships. Focus on open communication and understanding your partner's needs.`,
+            `As a ${signData.name}, you value ${signData.element === 'Fire' ? 'excitement and adventure' : signData.element === 'Water' ? 'emotional security' : signData.element === 'Air' ? 'mental connection' : 'practical partnership'}. In romance, be patient and let relationships develop naturally.`,
+            `Your ${signData.name} nature means you bring ${signData.traits.split(',')[0]} to relationships. Trust your instincts, but also listen to your partner's perspective for a balanced connection.`
+        ],
+        friendship: [
+            `Your ${signData.name} personality makes you a ${signData.element === 'Fire' ? 'loyal and energetic' : signData.element === 'Water' ? 'empathetic and supportive' : signData.element === 'Air' ? 'fun and communicative' : 'reliable and practical'} friend. Focus on maintaining connections through regular communication.`,
+            `As a ${signData.name}, you value ${signData.element === 'Fire' ? 'adventure and spontaneity' : signData.element === 'Water' ? 'deep emotional bonds' : signData.element === 'Air' ? 'intellectual conversations' : 'consistency and reliability'} in friendships. Be open to new connections while nurturing existing ones.`,
+            `Your ${signData.name} traits of ${signData.traits.split(',')[0]} make you a great friend. Remember to balance giving and receiving support in your friendships.`
+        ],
+        family: [
+            `Your ${signData.name} nature brings ${signData.element === 'Fire' ? 'energy and leadership' : signData.element === 'Water' ? 'nurturing and care' : signData.element === 'Air' ? 'communication and harmony' : 'stability and support'} to family relationships. Focus on understanding and patience with family members.`,
+            `As a ${signData.name}, family bonds are important. Your ${signData.traits.split(',')[0]} nature helps create strong family connections. Remember to communicate openly and show appreciation.`,
+            `Your ${signData.name} energy influences family dynamics positively. Use your natural ${signData.element} element traits to foster harmony and understanding at home.`
+        ],
+        work: [
+            `Your ${signData.name} personality makes you a ${signData.element === 'Fire' ? 'dynamic and ambitious' : signData.element === 'Water' ? 'intuitive and collaborative' : signData.element === 'Air' ? 'communicative and innovative' : 'reliable and organized'} colleague. Focus on clear communication and teamwork.`,
+            `As a ${signData.name}, you bring ${signData.traits.split(',')[0]} to the workplace. Build professional relationships through respect, clear boundaries, and mutual support.`,
+            `Your ${signData.name} nature means you work best when you can express your ${signData.element} element energy. Maintain professionalism while staying true to your authentic self.`
+        ]
+    };
+    
+    const advice = relationshipAdvice[relType];
+    const randomAdvice = advice[Math.floor(Math.random() * advice.length)];
+    
+    resultBox.innerHTML = `
+        <div class="zodiac-detail-content">
+            <h3>${signData.symbol} ${signData.name} - ${relType.charAt(0).toUpperCase() + relType.slice(1)} Advice</h3>
+            <p>${randomAdvice}</p>
+            <p style="margin-top: 20px; color: #a8d8ff;"><strong>Remember:</strong> Astrology provides guidance, but every relationship is unique. Trust your intuition and communicate openly.</p>
+        </div>
+    `;
+    resultBox.classList.add('show');
+});
+
+// Mercury Retrograde Tracker
+function updateMercuryStatus() {
+    const statusText = document.getElementById('mercury-status-text');
+    const today = new Date();
+    const currentMonth = today.getMonth() + 1;
+    const currentDay = today.getDate();
+    
+    // Simulated Mercury Retrograde periods (these would be actual dates in a real app)
+    const retrogradePeriods = [
+        { start: { month: 1, day: 1 }, end: { month: 1, day: 20 } },
+        { start: { month: 5, day: 1 }, end: { month: 5, day: 25 } },
+        { start: { month: 9, day: 1 }, end: { month: 9, day: 23 } }
+    ];
+    
+    let isRetrograde = false;
+    let nextRetrograde = null;
+    
+    for (let period of retrogradePeriods) {
+        if ((currentMonth === period.start.month && currentDay >= period.start.day) ||
+            (currentMonth === period.end.month && currentDay <= period.end.day)) {
+            isRetrograde = true;
+            break;
+        }
+    }
+    
+    if (isRetrograde) {
+        statusText.innerHTML = '<span style="color: #ff6b6b;">⚠️ Mercury is Currently Retrograde</span><br><small>Be extra careful with communication and technology</small>';
+    } else {
+        statusText.innerHTML = '<span style="color: #4ade80;">✓ Mercury is Direct</span><br><small>Good time for new beginnings and important decisions</small>';
+    }
+}
+
+updateMercuryStatus();
+
+// Data Visualization Charts
+function drawMonetizationChart() {
+    const canvas = document.getElementById('monetization-chart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = 120;
+    
+    const data = [
+        { label: 'Freemium', value: 45, color: '#1e3a8a' },
+        { label: 'Subscription', value: 35, color: '#4a5568' },
+        { label: 'Pay-Per-Consultation', value: 12, color: '#718096' },
+        { label: 'In-App Purchases', value: 5, color: '#a0aec0' },
+        { label: 'Advertising', value: 2, color: '#cbd5e0' },
+        { label: 'Merchandise/E-commerce', value: 1, color: '#e2e8f0' }
+    ];
+    
+    let currentAngle = -Math.PI / 2;
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    data.forEach((item, index) => {
+        const sliceAngle = (item.value / 100) * 2 * Math.PI;
+        
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        // Label
+        const labelAngle = currentAngle + sliceAngle / 2;
+        const labelX = centerX + (radius + 30) * Math.cos(labelAngle);
+        const labelY = centerY + (radius + 30) * Math.sin(labelAngle);
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${item.value}%`, labelX, labelY - 10);
+        ctx.font = '10px Arial';
+        ctx.fillText(item.label, labelX, labelY + 10);
+        
+        currentAngle += sliceAngle;
+    });
+}
+
+function drawEngagementChart() {
+    const canvas = document.getElementById('engagement-chart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const margin = { top: 40, right: 40, bottom: 60, left: 120 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+    
+    const data = [
+        { label: 'Relationship advice', value: 80 },
+        { label: 'Daily guidance', value: 70 },
+        { label: 'Fun/Entertainment', value: 67 },
+        { label: 'Self-understanding', value: 58 },
+        { label: 'Blame Mercury Retrograde', value: 55 },
+        { label: 'Spiritual growth', value: 52 },
+        { label: 'Career decisions', value: 45 },
+        { label: 'Friend connections', value: 42 },
+        { label: 'Avoid certain signs', value: 15 },
+        { label: 'Major life decisions', value: 12 }
+    ];
+    
+    ctx.clearRect(0, 0, width, height);
+    
+    const maxValue = 100;
+    const barHeight = chartHeight / data.length;
+    const colors = ['#1e3a8a', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#dbeafe', '#e0e7ff', '#f3f4f6', '#f9fafb'];
+    
+    // Draw bars
+    data.forEach((item, index) => {
+        const barWidth = (item.value / maxValue) * chartWidth;
+        const x = margin.left;
+        const y = margin.top + index * barHeight;
+        
+        // Bar
+        ctx.fillStyle = colors[index];
+        ctx.fillRect(x, y, barWidth, barHeight - 5);
+        
+        // Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, x - 10, y + (barHeight - 5) / 2);
+        
+        // Value
+        ctx.textAlign = 'left';
+        ctx.fillText(`${item.value}%`, x + barWidth + 10, y + (barHeight - 5) / 2);
+    });
+    
+    // Title
+    ctx.fillStyle = '#a8d8ff';
+    ctx.font = 'bold 16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Why do users return to astrology apps?', width / 2, 25);
+}
+
+// Initialize charts when insights tab is active
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const tabName = btn.getAttribute('data-tab');
+        if (tabName === 'insights') {
+            setTimeout(() => {
+                drawMonetizationChart();
+                drawEngagementChart();
+            }, 100);
+        }
+    });
+});
+
+// Draw charts on initial load if insights tab is active
+if (document.getElementById('insights')?.classList.contains('active')) {
+    setTimeout(() => {
+        drawMonetizationChart();
+        drawEngagementChart();
+    }, 500);
+}
+
+// Add sparkle effect on zodiac card hover
+document.querySelectorAll('.zodiac-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        createSparkles(this);
+    });
+});
+
+function createSparkles(element) {
+    for (let i = 0; i < 5; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.style.position = 'absolute';
+        sparkle.style.width = '4px';
+        sparkle.style.height = '4px';
+        sparkle.style.background = '#a8d8ff';
+        sparkle.style.borderRadius = '50%';
+        sparkle.style.pointerEvents = 'none';
+        sparkle.style.boxShadow = '0 0 6px #a8d8ff';
+        
+        const rect = element.getBoundingClientRect();
+        const x = Math.random() * rect.width;
+        const y = Math.random() * rect.height;
+        
+        sparkle.style.left = x + 'px';
+        sparkle.style.top = y + 'px';
+        element.style.position = 'relative';
+        element.appendChild(sparkle);
+        
+        sparkle.animate([
+            { opacity: 0, transform: 'scale(0) translate(0, 0)' },
+            { opacity: 1, transform: 'scale(1) translate(' + (Math.random() * 40 - 20) + 'px, ' + (Math.random() * 40 - 20) + 'px)' },
+            { opacity: 0, transform: 'scale(0) translate(' + (Math.random() * 60 - 30) + 'px, ' + (Math.random() * 60 - 30) + 'px)' }
+        ], {
+            duration: 1000,
+            easing: 'ease-out'
+        }).onfinish = () => sparkle.remove();
+    }
+}
+
+// Add ripple effect to buttons
+document.querySelectorAll('.btn-primary').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.style.position = 'absolute';
+        ripple.style.borderRadius = '50%';
+        ripple.style.background = 'rgba(255, 255, 255, 0.5)';
+        ripple.style.transform = 'scale(0)';
+        ripple.style.animation = 'ripple 0.6s ease-out';
+        ripple.style.pointerEvents = 'none';
+        
+        this.style.position = 'relative';
+        this.style.overflow = 'hidden';
+        this.appendChild(ripple);
+        
+        setTimeout(() => ripple.remove(), 600);
+    });
+});
+
+// Add CSS for ripple animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes ripple {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
 
