@@ -1297,7 +1297,7 @@ window.generateAstrologyResponse = function(message) {
     } else if (lowerMessage.includes('birth chart') || lowerMessage.includes('chart')) {
         return 'A **Birth Chart** (also called a natal chart) is a map of where all the planets were at the exact moment you were born. It shows:\n\n🌞 Your Sun sign (core personality)\n🌙 Your Moon sign (emotional nature)\n⬆️ Your Rising sign (how others see you)\n🪐 Positions of all planets\n\nGenerate your personalized birth chart in the "Birth Chart" tab! Enter your birth date, time, and location for detailed insights. 🔮';
     } else {
-        return 'I\'m here to help with all things astrology! 🌟\n\nI can answer questions about:\n✨ Daily horoscopes and predictions\n⭐ Zodiac signs and their traits\n💕 Compatibility and relationships\n☿ Mercury retrograde\n🔮 Birth charts and natal charts\n\nTry asking me something like:\n- "Tell me about horoscopes"\n- "What is Aries like?"\n- "What\'s my zodiac sign?"\n- "How do zodiac signs work?"\n\nOr use the tabs above to explore different features! For even more detailed AI-powered responses, make sure your API key is configured. ✨';
+        return 'I can help with astrology questions! Ask me about horoscopes, zodiac signs, compatibility, or birth charts. What would you like to know?';
     }
 };;
 
