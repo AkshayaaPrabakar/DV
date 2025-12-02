@@ -817,12 +817,32 @@ window.sendChatMessage = async function() {
                     body: JSON.stringify({
                         contents: [{
                             parts: [{
-                                text: `You are a friendly astrology expert and cosmic guide. Provide helpful, personalized astrological advice. Keep responses concise and engaging (under 200 words).\n\nUser question: ${message}`
+                                text: `You are an expert astrology advisor and cosmic guide. Answer astrology questions with detailed, helpful information.
+
+ZODIAC SIGNS AND DATES:
+- Aries (♈): March 21 - April 19, Fire sign, ruled by Mars
+- Taurus (♉): April 20 - May 20, Earth sign, ruled by Venus
+- Gemini (♊): May 21 - June 20, Air sign, ruled by Mercury
+- Cancer (♋): June 21 - July 22, Water sign, ruled by Moon
+- Leo (♌): July 23 - August 22, Fire sign, ruled by Sun
+- Virgo (♍): August 23 - September 22, Earth sign, ruled by Mercury
+- Libra (♎): September 23 - October 22, Air sign, ruled by Venus
+- Scorpio (♏): October 23 - November 21, Water sign, ruled by Mars/Pluto
+- Sagittarius (♐): November 22 - December 21, Fire sign, ruled by Jupiter
+- Capricorn (♑): December 22 - January 19, Earth sign, ruled by Saturn
+- Aquarius (♒): January 20 - February 18, Air sign, ruled by Saturn/Uranus
+- Pisces (♓): February 19 - March 20, Water sign, ruled by Jupiter/Neptune
+
+When users ask about horoscopes, zodiac signs, compatibility, or astrology, provide specific, detailed answers. If they ask "tell me about horoscopes" or "what are horoscopes", explain what daily horoscopes are and how they work. If they ask about a specific sign, provide detailed information about that sign's traits, element, ruling planet, and characteristics.
+
+Keep responses conversational, engaging, and informative (150-300 words). Be helpful and specific.
+
+User question: ${message}`
                             }]
                         }],
                         generationConfig: {
-                            temperature: 0.7,
-                            maxOutputTokens: 200
+                            temperature: 0.8,
+                            maxOutputTokens: 500
                         }
                     })
                 });
@@ -983,18 +1003,35 @@ window.removeTypingIndicator = function(id) {
 window.generateAstrologyResponse = function(message) {
     const lowerMessage = message.toLowerCase();
     
-    if (lowerMessage.includes('horoscope') || lowerMessage.includes('daily')) {
-        return 'Your daily horoscope is available in the "Daily Horoscope" tab! Select your zodiac sign to get personalized insights for today. ✨';
+    // Get zodiac data for detailed responses
+    const signNames = {
+        'aries': 'Aries', 'taurus': 'Taurus', 'gemini': 'Gemini', 'cancer': 'Cancer',
+        'leo': 'Leo', 'virgo': 'Virgo', 'libra': 'Libra', 'scorpio': 'Scorpio',
+        'sagittarius': 'Sagittarius', 'capricorn': 'Capricorn', 'aquarius': 'Aquarius', 'pisces': 'Pisces'
+    };
+    
+    // Check if asking about a specific sign
+    for (const [key, name] of Object.entries(signNames)) {
+        if (lowerMessage.includes(key)) {
+            const signData = zodiacData[key];
+            if (signData) {
+                return `${signData.symbol} **${signData.name}** (${signData.dates})\n\n**Element:** ${signData.element}\n**Ruling Planet:** ${signData.rulingPlanet}\n**Lucky Color:** ${signData.luckyColor}\n**Lucky Number:** ${signData.luckyNumber}\n\n**Traits:** ${signData.traits}\n\n**Description:** ${signData.description}\n\nWant to know more? Check the "Zodiac Signs" tab for detailed information! ⭐`;
+            }
+        }
+    }
+    
+    if (lowerMessage.includes('horoscope') || lowerMessage.includes('daily horoscope') || lowerMessage.includes('tell') && lowerMessage.includes('horoscope')) {
+        return '**Daily Horoscopes** are personalized astrological predictions based on your zodiac sign and the current planetary positions. They provide insights into:\n\n✨ **Love & Relationships** - What to expect in your romantic life\n💼 **Career & Finance** - Opportunities and challenges at work\n🌟 **Health & Wellness** - Tips for maintaining balance\n🎯 **Personal Growth** - Guidance for self-improvement\n\nEach day, the planets align differently, affecting each zodiac sign uniquely. Your daily horoscope helps you navigate these cosmic influences!\n\nTo get your personalized horoscope, go to the "Daily Horoscope" tab and select your zodiac sign! 🔮';
     } else if (lowerMessage.includes('compatibility') || lowerMessage.includes('relationship')) {
-        return 'Check your compatibility with others in the "Compatibility" tab! You can also get detailed relationship advice in the "Relationship Advice" section. 💕';
+        return '**Astrological Compatibility** is based on how well different zodiac signs work together based on their elements, qualities, and planetary rulers.\n\n**Element Compatibility:**\n- Fire signs (Aries, Leo, Sagittarius) work well with Air signs (Gemini, Libra, Aquarius)\n- Earth signs (Taurus, Virgo, Capricorn) work well with Water signs (Cancer, Scorpio, Pisces)\n\nCheck your compatibility with others in the "Compatibility" tab! You can also get detailed relationship advice in the "Relationship Advice" section. 💕';
     } else if (lowerMessage.includes('mercury') || lowerMessage.includes('retrograde')) {
-        return 'Mercury retrograde can affect communication and technology. Check the "Mercury Retrograde" tab for current status and advice! ☿';
-    } else if (lowerMessage.includes('zodiac') || lowerMessage.includes('sign')) {
-        return 'Explore all 12 zodiac signs in the "Zodiac Signs" tab! Click on any sign to learn about its traits, element, and more. ⭐';
+        return '**Mercury Retrograde** occurs when Mercury appears to move backward in the sky (about 3-4 times per year). During this time:\n\n⚠️ Communication can be disrupted\n📱 Technology may malfunction\n🚗 Travel plans might change\n📝 Contracts and agreements need extra review\n\nHowever, it\'s also a great time for reflection, revisiting old projects, and reconnecting with people from your past!\n\nCheck the "Mercury Retrograde" tab for current status and detailed advice! ☿';
+    } else if (lowerMessage.includes('zodiac') || lowerMessage.includes('sign') || lowerMessage.includes('what is my sign')) {
+        return '**Zodiac Signs** are 12 astrological signs based on the position of the sun at the time of your birth. Each sign has unique traits, elements, and ruling planets:\n\n🔥 **Fire Signs:** Aries, Leo, Sagittarius - Passionate and energetic\n🌍 **Earth Signs:** Taurus, Virgo, Capricorn - Practical and grounded\n💨 **Air Signs:** Gemini, Libra, Aquarius - Intellectual and communicative\n💧 **Water Signs:** Cancer, Scorpio, Pisces - Emotional and intuitive\n\nTo find your sign, check your birth date:\n- If born between March 21-April 19, you\'re an Aries\n- If born between April 20-May 20, you\'re a Taurus\n- And so on...\n\nExplore all 12 zodiac signs in the "Zodiac Signs" tab! Click on any sign to learn detailed information! ⭐';
     } else if (lowerMessage.includes('birth chart') || lowerMessage.includes('chart')) {
-        return 'Generate your personalized birth chart in the "Birth Chart" tab! Enter your birth date, time, and location for detailed insights. 🔮';
+        return 'A **Birth Chart** (also called a natal chart) is a map of where all the planets were at the exact moment you were born. It shows:\n\n🌞 Your Sun sign (core personality)\n🌙 Your Moon sign (emotional nature)\n⬆️ Your Rising sign (how others see you)\n🪐 Positions of all planets\n\nGenerate your personalized birth chart in the "Birth Chart" tab! Enter your birth date, time, and location for detailed insights. 🔮';
     } else {
-        return 'I\'m here to help with all things astrology! Try asking about horoscopes, compatibility, zodiac signs, or birth charts. For AI-powered responses, please set up your API key in the settings. 🌟';
+        return 'I\'m here to help with all things astrology! 🌟\n\nI can answer questions about:\n✨ Daily horoscopes and predictions\n⭐ Zodiac signs and their traits\n💕 Compatibility and relationships\n☿ Mercury retrograde\n🔮 Birth charts and natal charts\n\nTry asking me something like:\n- "Tell me about horoscopes"\n- "What is Aries like?"\n- "What\'s my zodiac sign?"\n- "How do zodiac signs work?"\n\nOr use the tabs above to explore different features! For even more detailed AI-powered responses, make sure your API key is configured. ✨';
     }
 };;
 
