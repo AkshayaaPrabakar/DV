@@ -1044,7 +1044,6 @@ User question: ${message}`
         }
     }
 };
-} // End of sendChatMessage definition
 
 window.addChatMessage = function(text, type) {
     const messagesContainer = document.getElementById('chat-messages');
@@ -1410,52 +1409,6 @@ if (document.readyState === 'loading') {
 } else {
     initPremiumModal();
 }
-    const yourSign = document.getElementById('your-sign-rel').value;
-    const relType = document.getElementById('relationship-type').value;
-    const resultBox = document.getElementById('relationship-result');
-    
-    if (!yourSign) {
-        resultBox.innerHTML = '<p style="color: #ff6b6b;">Please select your sign first.</p>';
-        resultBox.classList.add('show');
-        return;
-    }
-    
-    const signData = zodiacData[yourSign];
-    const relationshipAdvice = {
-        romantic: [
-            `Your ${signData.name} energy brings passion and ${signData.element === 'Fire' ? 'intensity' : signData.element === 'Water' ? 'deep emotional connection' : signData.element === 'Air' ? 'intellectual stimulation' : 'stability'} to romantic relationships. Focus on open communication and understanding your partner's needs.`,
-            `As a ${signData.name}, you value ${signData.element === 'Fire' ? 'excitement and adventure' : signData.element === 'Water' ? 'emotional security' : signData.element === 'Air' ? 'mental connection' : 'practical partnership'}. In romance, be patient and let relationships develop naturally.`,
-            `Your ${signData.name} nature means you bring ${signData.traits.split(',')[0]} to relationships. Trust your instincts, but also listen to your partner's perspective for a balanced connection.`
-        ],
-        friendship: [
-            `Your ${signData.name} personality makes you a ${signData.element === 'Fire' ? 'loyal and energetic' : signData.element === 'Water' ? 'empathetic and supportive' : signData.element === 'Air' ? 'fun and communicative' : 'reliable and practical'} friend. Focus on maintaining connections through regular communication.`,
-            `As a ${signData.name}, you value ${signData.element === 'Fire' ? 'adventure and spontaneity' : signData.element === 'Water' ? 'deep emotional bonds' : signData.element === 'Air' ? 'intellectual conversations' : 'consistency and reliability'} in friendships. Be open to new connections while nurturing existing ones.`,
-            `Your ${signData.name} traits of ${signData.traits.split(',')[0]} make you a great friend. Remember to balance giving and receiving support in your friendships.`
-        ],
-        family: [
-            `Your ${signData.name} nature brings ${signData.element === 'Fire' ? 'energy and leadership' : signData.element === 'Water' ? 'nurturing and care' : signData.element === 'Air' ? 'communication and harmony' : 'stability and support'} to family relationships. Focus on understanding and patience with family members.`,
-            `As a ${signData.name}, family bonds are important. Your ${signData.traits.split(',')[0]} nature helps create strong family connections. Remember to communicate openly and show appreciation.`,
-            `Your ${signData.name} energy influences family dynamics positively. Use your natural ${signData.element} element traits to foster harmony and understanding at home.`
-        ],
-        work: [
-            `Your ${signData.name} personality makes you a ${signData.element === 'Fire' ? 'dynamic and ambitious' : signData.element === 'Water' ? 'intuitive and collaborative' : signData.element === 'Air' ? 'communicative and innovative' : 'reliable and organized'} colleague. Focus on clear communication and teamwork.`,
-            `As a ${signData.name}, you bring ${signData.traits.split(',')[0]} to the workplace. Build professional relationships through respect, clear boundaries, and mutual support.`,
-            `Your ${signData.name} nature means you work best when you can express your ${signData.element} element energy. Maintain professionalism while staying true to your authentic self.`
-        ]
-    };
-    
-    const advice = relationshipAdvice[relType];
-    const randomAdvice = advice[Math.floor(Math.random() * advice.length)];
-    
-    resultBox.innerHTML = `
-        <div class="zodiac-detail-content">
-            <h3>${signData.symbol} ${signData.name} - ${relType.charAt(0).toUpperCase() + relType.slice(1)} Advice</h3>
-            <p>${randomAdvice}</p>
-            <p style="margin-top: 20px; color: #a8d8ff;"><strong>Remember:</strong> Astrology provides guidance, but every relationship is unique. Trust your intuition and communicate openly.</p>
-        </div>
-    `;
-    resultBox.classList.add('show');
-});
 
 // Mercury Retrograde Tracker
 function updateMercuryStatus() {
