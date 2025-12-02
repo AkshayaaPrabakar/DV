@@ -261,11 +261,16 @@ if (document.readyState === 'loading') {
 function initHoroscopeButton() {
     const horoscopeBtn = document.getElementById('get-horoscope');
     if (horoscopeBtn) {
+        console.log('✅ Horoscope button found, initializing...');
         // Remove existing listener
         const newBtn = horoscopeBtn.cloneNode(true);
         horoscopeBtn.parentNode.replaceChild(newBtn, horoscopeBtn);
         
-        newBtn.addEventListener('click', function() {
+        newBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('🔮 Get Horoscope button clicked!');
+            
             // Check premium/limits
             if (!canUseFeature('horoscope')) {
                 alert(`You've reached your daily limit of ${userState.horoscopeLimit} horoscopes. Upgrade to Premium for unlimited access!`);
@@ -275,6 +280,9 @@ function initHoroscopeButton() {
             
             const sign = document.getElementById('horoscope-sign').value;
             const resultBox = document.getElementById('horoscope-result');
+            
+            console.log('Selected sign:', sign);
+            console.log('Result box:', resultBox);
             
             if (!sign) {
                 resultBox.innerHTML = '<p style="color: #ff6b6b;">Please select a zodiac sign first.</p>';
@@ -290,8 +298,17 @@ function initHoroscopeButton() {
             }
             
             const messages = horoscopes[sign];
+            if (!messages || messages.length === 0) {
+                console.error('No horoscope messages found for sign:', sign);
+                resultBox.innerHTML = '<p style="color: #ff6b6b;">Error: Horoscope data not found for this sign.</p>';
+                resultBox.classList.add('show');
+                return;
+            }
+            
             const randomMessage = messages[Math.floor(Math.random() * messages.length)];
             const signData = zodiacData[sign];
+            
+            console.log('Generating horoscope for:', signData.name);
             
             resultBox.innerHTML = `
                 <div class="horoscope-text">
@@ -301,12 +318,16 @@ function initHoroscopeButton() {
                 </div>
             `;
             resultBox.classList.add('show');
+            console.log('✅ Horoscope displayed!');
             
             // Scroll to result
             setTimeout(() => {
                 resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }, 100);
         });
+        console.log('✅ Horoscope button initialized successfully!');
+    } else {
+        console.error('❌ Horoscope button not found!');
     }
 }
 
