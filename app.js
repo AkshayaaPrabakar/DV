@@ -841,9 +841,13 @@ ZODIAC SIGNS AND DATES:
 - Aquarius (♒): January 20 - February 18, Air sign, ruled by Saturn/Uranus
 - Pisces (♓): February 19 - March 20, Water sign, ruled by Jupiter/Neptune
 
+When users say things like "I'm Gemini", "I am Aries", "im gemini", or mention their zodiac sign, recognize that they're telling you their sign and provide detailed information about that sign including traits, element, ruling planet, dates, and characteristics. Be enthusiastic and personalized!
+
 When users ask about horoscopes, zodiac signs, compatibility, or astrology, provide specific, detailed answers. If they ask "tell me about horoscopes" or "what are horoscopes", explain what daily horoscopes are and how they work. If they ask about a specific sign, provide detailed information about that sign's traits, element, ruling planet, and characteristics.
 
-Keep responses conversational, engaging, and informative (150-300 words). Be helpful and specific.
+Handle typos gracefully - "gemmeini" means Gemini, "arie" means Aries, etc.
+
+Keep responses conversational, engaging, and informative (150-300 words). Be helpful and specific. Always acknowledge when someone tells you their sign!
 
 User question: ${message}`
                         }]
@@ -945,7 +949,7 @@ User question: ${message}`
             }
         } else {
             // Fallback to rule-based responses
-            console.log('Using fallback responses');
+            console.log('⚠️ Using fallback responses (API key not set)');
             if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
             const response = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : 'Thanks for your message! I can help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨';
             if (window.addChatMessage) {
@@ -968,14 +972,14 @@ User question: ${message}`
             errorMsg += 'For now, I can help with basic astrology questions using my knowledge base!';
             window.addChatMessage(errorMsg, 'bot');
             
-            // Also try fallback response
+            // Also try fallback response immediately
             const fallbackResponse = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : null;
-            if (fallbackResponse && fallbackResponse !== errorMsg) {
+            if (fallbackResponse) {
                 setTimeout(() => {
                     if (window.addChatMessage) {
-                        window.addChatMessage('\n\n' + fallbackResponse, 'bot');
+                        window.addChatMessage('\n\n💡 ' + fallbackResponse, 'bot');
                     }
-                }, 1000);
+                }, 500);
             }
         }
     }
@@ -1062,7 +1066,7 @@ window.removeTypingIndicator = function(id) {
 };
 
 window.generateAstrologyResponse = function(message) {
-    const lowerMessage = message.toLowerCase();
+    const lowerMessage = message.toLowerCase().trim();
     
     // Get zodiac data for detailed responses
     const signNames = {
@@ -1071,7 +1075,48 @@ window.generateAstrologyResponse = function(message) {
         'sagittarius': 'Sagittarius', 'capricorn': 'Capricorn', 'aquarius': 'Aquarius', 'pisces': 'Pisces'
     };
     
-    // Check if asking about a specific sign
+    // Handle common typos and variations
+    const signVariations = {
+        'gemmeini': 'gemini', 'gemini': 'gemini', 'gem': 'gemini',
+        'aries': 'aries', 'arie': 'aries',
+        'taurus': 'taurus', 'taur': 'taurus',
+        'cancer': 'cancer', 'canc': 'cancer',
+        'leo': 'leo', 'lion': 'leo',
+        'virgo': 'virgo', 'virg': 'virgo',
+        'libra': 'libra', 'libr': 'libra',
+        'scorpio': 'scorpio', 'scorp': 'scorpio',
+        'sagittarius': 'sagittarius', 'sag': 'sagittarius', 'sagit': 'sagittarius',
+        'capricorn': 'capricorn', 'capr': 'capricorn', 'cap': 'capricorn',
+        'aquarius': 'aquarius', 'aqua': 'aquarius',
+        'pisces': 'pisces', 'pisc': 'pisces', 'fish': 'pisces'
+    };
+    
+    // Check for "I'm [sign]" or "I am [sign]" patterns
+    const imPattern = /(?:i'?m|i am|im)\s+([a-z]+)/i;
+    const imMatch = lowerMessage.match(imPattern);
+    if (imMatch) {
+        const potentialSign = imMatch[1].toLowerCase();
+        // Check if it matches a sign variation
+        if (signVariations[potentialSign]) {
+            const signKey = signVariations[potentialSign];
+            const signData = zodiacData[signKey];
+            if (signData) {
+                return `Oh, you're a ${signData.symbol} **${signData.name}**! That's wonderful! ✨\n\n**Your Sign Details:**\n📅 **Dates:** ${signData.dates}\n🔥 **Element:** ${signData.element}\n🪐 **Ruling Planet:** ${signData.rulingPlanet}\n🎨 **Lucky Color:** ${signData.luckyColor}\n🔢 **Lucky Number:** ${signData.luckyNumber}\n\n**Your Traits:** ${signData.traits}\n\n**About You:** ${signData.description}\n\nWould you like to know your daily horoscope or check your compatibility with other signs? Check out the tabs above! 🌟`;
+            }
+        }
+    }
+    
+    // Check if asking about a specific sign (even with typos)
+    for (const [variation, signKey] of Object.entries(signVariations)) {
+        if (lowerMessage.includes(variation)) {
+            const signData = zodiacData[signKey];
+            if (signData) {
+                return `${signData.symbol} **${signData.name}** (${signData.dates})\n\n**Element:** ${signData.element}\n**Ruling Planet:** ${signData.rulingPlanet}\n**Lucky Color:** ${signData.luckyColor}\n**Lucky Number:** ${signData.luckyNumber}\n\n**Traits:** ${signData.traits}\n\n**Description:** ${signData.description}\n\nWant to know more? Check the "Zodiac Signs" tab for detailed information! ⭐`;
+            }
+        }
+    }
+    
+    // Also check exact sign names
     for (const [key, name] of Object.entries(signNames)) {
         if (lowerMessage.includes(key)) {
             const signData = zodiacData[key];
