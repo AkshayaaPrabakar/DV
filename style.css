@@ -1,0 +1,368 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: rgba(15, 52, 96, 0.8);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+header {
+    background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+    padding: 40px 20px;
+    text-align: center;
+    border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-image {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+header h1 {
+    font-size: 3em;
+    background: linear-gradient(45deg, #ffffff, #a8d8ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 30px rgba(168, 216, 255, 0.5);
+    margin: 0;
+}
+
+.subtitle {
+    font-size: 1.2em;
+    color: #a8d8ff;
+    opacity: 0.9;
+}
+
+nav.tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 0;
+    gap: 0;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    flex: 1;
+    min-width: 150px;
+    padding: 20px;
+    background: transparent;
+    border: none;
+    color: #a8d8ff;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent;
+    font-weight: 500;
+}
+
+.tab-btn:hover {
+    background: rgba(168, 216, 255, 0.1);
+    color: #ffffff;
+}
+
+.tab-btn.active {
+    background: rgba(168, 216, 255, 0.2);
+    color: #ffffff;
+    border-bottom-color: #a8d8ff;
+}
+
+main {
+    padding: 40px;
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    font-size: 2em;
+    margin-bottom: 30px;
+    color: #a8d8ff;
+    text-align: center;
+}
+
+.zodiac-selector, .compatibility-form, .chart-form {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    color: #a8d8ff;
+    font-weight: 500;
+}
+
+select, input[type="date"], input[type="time"], input[type="text"] {
+    width: 100%;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(168, 216, 255, 0.3);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 1em;
+    transition: all 0.3s ease;
+}
+
+select:focus, input:focus {
+    outline: none;
+    border-color: #a8d8ff;
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 15px rgba(168, 216, 255, 0.3);
+}
+
+select option {
+    background: #0f3460;
+    color: #ffffff;
+}
+
+.btn-primary {
+    padding: 15px 40px;
+    background: linear-gradient(135deg, #a8d8ff 0%, #6bb6ff 100%);
+    border: none;
+    border-radius: 8px;
+    color: #0f3460;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(168, 216, 255, 0.3);
+    width: 100%;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(168, 216, 255, 0.5);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.result-box {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 20px;
+    min-height: 100px;
+    display: none;
+}
+
+.result-box.show {
+    display: block;
+    animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.zodiac-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.zodiac-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(168, 216, 255, 0.2);
+}
+
+.zodiac-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #a8d8ff;
+    box-shadow: 0 10px 30px rgba(168, 216, 255, 0.3);
+}
+
+.zodiac-symbol {
+    font-size: 3em;
+    margin-bottom: 10px;
+}
+
+.zodiac-card h3 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    color: #a8d8ff;
+}
+
+.zodiac-dates {
+    color: #a8d8ff;
+    opacity: 0.8;
+    font-size: 0.9em;
+    margin-bottom: 5px;
+}
+
+.zodiac-element {
+    color: #ffffff;
+    font-weight: 500;
+    margin-top: 10px;
+    padding: 5px 15px;
+    background: rgba(168, 216, 255, 0.2);
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.compatibility-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: end;
+}
+
+.compatibility-form .btn-primary {
+    grid-column: 1 / -1;
+}
+
+.chart-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    align-items: end;
+}
+
+.chart-form .btn-primary {
+    grid-column: 1 / -1;
+}
+
+#chart-canvas {
+    display: block;
+    margin: 30px auto;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    border: 2px solid rgba(168, 216, 255, 0.3);
+    max-width: 100%;
+    height: auto;
+}
+
+.horoscope-text {
+    font-size: 1.2em;
+    line-height: 1.8;
+    color: #ffffff;
+}
+
+.zodiac-detail-content {
+    font-size: 1.1em;
+    line-height: 1.8;
+}
+
+.zodiac-detail-content h3 {
+    color: #a8d8ff;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+}
+
+.zodiac-detail-content p {
+    margin-bottom: 15px;
+}
+
+.compatibility-score {
+    font-size: 2em;
+    text-align: center;
+    margin: 20px 0;
+    color: #a8d8ff;
+    font-weight: bold;
+}
+
+.compatibility-description {
+    font-size: 1.1em;
+    line-height: 1.8;
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    background: rgba(0, 0, 0, 0.2);
+    color: #a8d8ff;
+    font-size: 1.1em;
+}
+
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 2em;
+    }
+    
+    .tab-btn {
+        min-width: 120px;
+        padding: 15px 10px;
+        font-size: 0.9em;
+    }
+    
+    main {
+        padding: 20px;
+    }
+    
+    .compatibility-form,
+    .chart-form {
+        grid-template-columns: 1fr;
+    }
+    
+    .zodiac-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+}
+
