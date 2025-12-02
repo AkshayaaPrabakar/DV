@@ -798,26 +798,34 @@ window.sendChatMessage = async function() {
     const typingId = window.addTypingIndicator ? window.addTypingIndicator() : null;
     
     try {
+        // Check if API_CONFIG is available
+        if (typeof API_CONFIG === 'undefined') {
+            console.warn('⚠️ API_CONFIG not defined, using fallback');
+            if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
+            const response = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : 'Thanks for your message! I can help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨';
+            if (window.addChatMessage) {
+                window.addChatMessage(response, 'bot');
+            }
+            return;
+        }
+        
         // If API key is set, use real AI
         if (API_CONFIG && API_CONFIG.apiKey) {
-            console.log('Using API for chat');
+            console.log('🌙 Using Gemini API for chat');
             
             let response;
             let data;
             
             // Check if using Google Gemini API
             if (API_CONFIG.apiType === 'google' || API_CONFIG.endpoint.includes('generativelanguage.googleapis.com')) {
+                console.log('🌙 Using Google Gemini API...');
                 // Google Gemini API format
                 const apiUrl = `${API_CONFIG.endpoint}?key=${API_CONFIG.apiKey}`;
-                response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [{
-                                text: `You are an expert astrology advisor and cosmic guide. Answer astrology questions with detailed, helpful information.
+                
+                const requestBody = {
+                    contents: [{
+                        parts: [{
+                            text: `You are an expert astrology advisor and cosmic guide. Answer astrology questions with detailed, helpful information.
 
 ZODIAC SIGNS AND DATES:
 - Aries (♈): March 21 - April 19, Fire sign, ruled by Mars
@@ -838,30 +846,63 @@ When users ask about horoscopes, zodiac signs, compatibility, or astrology, prov
 Keep responses conversational, engaging, and informative (150-300 words). Be helpful and specific.
 
 User question: ${message}`
-                            }]
-                        }],
-                        generationConfig: {
-                            temperature: 0.8,
-                            maxOutputTokens: 500
-                        }
-                    })
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.8,
+                        maxOutputTokens: 500,
+                        topP: 0.95,
+                        topK: 40
+                    }
+                };
+                
+                console.log('📤 Sending request to Gemini API...');
+                response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
                 });
+                
+                console.log('📥 Response status:', response.status, response.statusText);
                 
                 if (!response.ok) {
                     const errorText = await response.text();
-                    console.error('Google API error:', errorText);
-                    throw new Error('API request failed');
+                    console.error('❌ Google API error:', errorText);
+                    let errorMessage = 'API request failed';
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        if (errorJson.error && errorJson.error.message) {
+                            errorMessage = errorJson.error.message;
+                        }
+                    } catch (e) {
+                        errorMessage = errorText;
+                    }
+                    throw new Error(errorMessage);
                 }
                 
                 data = await response.json();
+                console.log('✅ API response received:', data);
+                
                 if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
                 
                 if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
                     const botResponse = data.candidates[0].content.parts[0].text;
+                    console.log('💬 Bot response:', botResponse);
                     if (window.addChatMessage) {
                         window.addChatMessage(botResponse, 'bot');
                     }
+                } else if (data.candidates && data.candidates[0] && data.candidates[0].finishReason) {
+                    // Check if response was blocked
+                    const finishReason = data.candidates[0].finishReason;
+                    if (finishReason === 'SAFETY' || finishReason === 'RECITATION') {
+                        throw new Error('Response was blocked by safety filters. Please try rephrasing your question.');
+                    } else {
+                        throw new Error(`Unexpected finish reason: ${finishReason}`);
+                    }
                 } else {
+                    console.error('❌ Invalid API response format:', data);
                     throw new Error('Invalid API response format');
                 }
             } else {
@@ -912,10 +953,30 @@ User question: ${message}`
             }
         }
     } catch (error) {
-        console.error('Chat error:', error);
+        console.error('❌ Chat error:', error);
         if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
         if (window.addChatMessage) {
-            window.addChatMessage('I apologize, but I\'m having trouble connecting right now. Please try again later or check your API configuration. For now, I can help with basic astrology questions!', 'bot');
+            // Show user-friendly error message
+            let errorMsg = 'I apologize, but I\'m having trouble connecting to the AI service right now. ';
+            if (error.message.includes('API key') || error.message.includes('403') || error.message.includes('401')) {
+                errorMsg += 'Please check your API key configuration. ';
+            } else if (error.message.includes('SAFETY') || error.message.includes('blocked')) {
+                errorMsg += error.message + ' ';
+            } else {
+                errorMsg += 'Error: ' + error.message + ' ';
+            }
+            errorMsg += 'For now, I can help with basic astrology questions using my knowledge base!';
+            window.addChatMessage(errorMsg, 'bot');
+            
+            // Also try fallback response
+            const fallbackResponse = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : null;
+            if (fallbackResponse && fallbackResponse !== errorMsg) {
+                setTimeout(() => {
+                    if (window.addChatMessage) {
+                        window.addChatMessage('\n\n' + fallbackResponse, 'bot');
+                    }
+                }, 1000);
+            }
         }
     }
 };
@@ -1057,7 +1118,14 @@ function setupAPIKey() {
 window.setupAPIKey = setupAPIKey;
 
 // Log that API is configured
-console.log('✅ Google Gemini API configured and ready!');
+if (typeof API_CONFIG !== 'undefined' && API_CONFIG.apiKey) {
+    console.log('✅ Google Gemini API configured and ready!');
+    console.log('🔑 API Key:', API_CONFIG.apiKey.substring(0, 10) + '...');
+    console.log('🌐 Endpoint:', API_CONFIG.endpoint);
+    console.log('🤖 Model:', API_CONFIG.model);
+} else {
+    console.warn('⚠️ API_CONFIG not found or API key missing. Chat will use fallback responses.');
+}
 
 // Relationship Advice Feature (combined with premium check)
 const relationshipAdviceBtn = document.getElementById('get-relationship-advice');
