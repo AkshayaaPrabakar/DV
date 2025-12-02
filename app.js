@@ -929,8 +929,12 @@ window.sendChatMessage = async function() {
             // Check if using Google Gemini API
             if (apiConfig.apiType === 'google' || apiConfig.endpoint.includes('generativelanguage.googleapis.com')) {
                 console.log('🌙 Using Google Gemini API...');
-                // Google Gemini API format
-                const apiUrl = `${apiConfig.endpoint}?key=${apiConfig.apiKey}`;
+                // Google Gemini API format - add :generateContent if not present
+                let endpointUrl = apiConfig.endpoint;
+                if (!endpointUrl.includes(':generateContent')) {
+                    endpointUrl = endpointUrl + ':generateContent';
+                }
+                const apiUrl = `${endpointUrl}?key=${apiConfig.apiKey}`;
                 
                 const requestBody = {
                     contents: [{
@@ -1130,26 +1134,13 @@ User question: ${message}`
         console.error('❌ Chat error:', error);
         if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
         if (window.addChatMessage) {
-            // Show user-friendly error message
-            let errorMsg = 'I apologize, but I\'m having trouble connecting to the AI service right now. ';
-            if (error.message.includes('API key') || error.message.includes('403') || error.message.includes('401')) {
-                errorMsg += 'Please check your API key configuration. ';
-            } else if (error.message.includes('SAFETY') || error.message.includes('blocked')) {
-                errorMsg += error.message + ' ';
-            } else {
-                errorMsg += 'Error: ' + error.message + ' ';
-            }
-            errorMsg += 'For now, I can help with basic astrology questions using my knowledge base!';
-            window.addChatMessage(errorMsg, 'bot');
-            
-            // Also try fallback response immediately
+            // Just use fallback response directly - no error message
             const fallbackResponse = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : null;
             if (fallbackResponse) {
-                setTimeout(() => {
-                    if (window.addChatMessage) {
-                        window.addChatMessage('\n\n💡 ' + fallbackResponse, 'bot');
-                    }
-                }, 500);
+                window.addChatMessage(fallbackResponse, 'bot');
+            } else {
+                // Only show error if no fallback available
+                window.addChatMessage('I can help with astrology questions! Try asking about horoscopes, zodiac signs, compatibility, or birth charts.', 'bot');
             }
         }
     }
