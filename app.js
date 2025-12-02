@@ -393,7 +393,8 @@ if (compatibilityBtn) {
         </div>
     `;
     resultBox.classList.add('show');
-});
+    });
+}
 
 // Birth chart generator
 const chartBtn = document.getElementById('generate-chart');
