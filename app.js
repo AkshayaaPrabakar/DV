@@ -740,8 +740,8 @@ if (typeof API_CONFIG !== 'undefined') {
     if (typeof API_CONFIG === 'undefined') {
         window.API_CONFIG = {
             apiKey: userState.apiKey || 'AIzaSyDfBKhPWw7-2LzU_csvdVm-4S2pGNco5Bk',
-            endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
-            model: 'gemini-pro',
+            endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+            model: 'gemini-1.5-flash',
             apiType: 'google'
         };
     }
