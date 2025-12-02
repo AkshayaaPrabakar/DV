@@ -331,30 +331,23 @@ function initHoroscopeButton() {
     }
 }
 
-// Initialize horoscope button - Use multiple methods to ensure it works
+// Initialize horoscope button - Multiple attempts to ensure it works
 function initializeHoroscope() {
     initHoroscopeButton();
-    // Also try direct event listener as backup
-    setTimeout(() => {
-        const btn = document.getElementById('get-horoscope');
-        if (btn && !btn.hasAttribute('data-initialized')) {
-            btn.setAttribute('data-initialized', 'true');
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('🔮 Direct horoscope button click handler');
-                if (window.sendChatMessage) {
-                    // This is a backup - the main handler should work
-                }
-            });
-        }
-    }, 1000);
 }
 
+// Try multiple times to ensure initialization
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeHoroscope);
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeHoroscope();
+        // Try again after a delay
+        setTimeout(initializeHoroscope, 500);
+        setTimeout(initializeHoroscope, 1000);
+    });
 } else {
     initializeHoroscope();
+    setTimeout(initializeHoroscope, 500);
+    setTimeout(initializeHoroscope, 1000);
 }
 
 // Zodiac card click functionality
@@ -390,7 +383,11 @@ function initCompatibilityChecker() {
     const compatibilityBtn = document.getElementById('check-compatibility');
     if (compatibilityBtn) {
         console.log('✅ Compatibility button found');
-        compatibilityBtn.addEventListener('click', function(e) {
+        // Remove existing listeners
+        const newBtn = compatibilityBtn.cloneNode(true);
+        compatibilityBtn.parentNode.replaceChild(newBtn, compatibilityBtn);
+        
+        newBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
             console.log('🔮 Check Compatibility button clicked!');
@@ -444,11 +441,21 @@ function initCompatibilityChecker() {
     }
 }
 
-// Initialize compatibility checker
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCompatibilityChecker);
-} else {
+// Initialize compatibility checker - Multiple attempts
+function initializeCompatibility() {
     initCompatibilityChecker();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeCompatibility();
+        setTimeout(initializeCompatibility, 500);
+        setTimeout(initializeCompatibility, 1000);
+    });
+} else {
+    initializeCompatibility();
+    setTimeout(initializeCompatibility, 500);
+    setTimeout(initializeCompatibility, 1000);
 }
 
 // Birth chart generator
@@ -456,7 +463,11 @@ function initBirthChartGenerator() {
     const chartBtn = document.getElementById('generate-chart');
     if (chartBtn) {
         console.log('✅ Birth chart button found');
-        chartBtn.addEventListener('click', function(e) {
+        // Remove existing listeners
+        const newBtn = chartBtn.cloneNode(true);
+        chartBtn.parentNode.replaceChild(newBtn, chartBtn);
+        
+        newBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
             console.log('🔮 Generate Chart button clicked!');
@@ -514,11 +525,21 @@ function initBirthChartGenerator() {
     }
 }
 
-// Initialize birth chart generator
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initBirthChartGenerator);
-} else {
+// Initialize birth chart generator - Multiple attempts
+function initializeBirthChart() {
     initBirthChartGenerator();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeBirthChart();
+        setTimeout(initializeBirthChart, 500);
+        setTimeout(initializeBirthChart, 1000);
+    });
+} else {
+    initializeBirthChart();
+    setTimeout(initializeBirthChart, 500);
+    setTimeout(initializeBirthChart, 1000);
 }
 
 function drawChart(canvas, sign) {
@@ -707,21 +728,23 @@ loadUserState();
 // API Key Configuration (uses config.js, can be overridden by userState)
 if (typeof API_CONFIG !== 'undefined') {
     // Use API key from config.js (already set) or allow user override
-    if (userState.apiKey) {
+    if (userState.apiKey && typeof API_CONFIG !== 'undefined') {
         API_CONFIG.apiKey = userState.apiKey;
     }
     // Ensure API type is set
-    if (!API_CONFIG.apiType && API_CONFIG.endpoint.includes('generativelanguage.googleapis.com')) {
+    if (typeof API_CONFIG !== 'undefined' && !API_CONFIG.apiType && API_CONFIG.endpoint.includes('generativelanguage.googleapis.com')) {
         API_CONFIG.apiType = 'google';
     }
 } else {
-    // Fallback if config.js not loaded
-    var API_CONFIG = {
-        apiKey: userState.apiKey || 'AIzaSyDfBKhPWw7-2LzU_csvdVm-4S2pGNco5Bk',
-        endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
-        model: 'gemini-pro',
-        apiType: 'google'
-    };
+    // Fallback if config.js not loaded - only create if it doesn't exist
+    if (typeof API_CONFIG === 'undefined') {
+        window.API_CONFIG = {
+            apiKey: userState.apiKey || 'AIzaSyDfBKhPWw7-2LzU_csvdVm-4S2pGNco5Bk',
+            endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+            model: 'gemini-pro',
+            apiType: 'google'
+        };
+    }
 }
 
 // Chat window handlers - Initialize immediately and on DOM ready
@@ -883,8 +906,10 @@ window.sendChatMessage = async function() {
     const typingId = window.addTypingIndicator ? window.addTypingIndicator() : null;
     
     try {
-        // Check if API_CONFIG is available
-        if (typeof API_CONFIG === 'undefined') {
+        // Check if API_CONFIG is available (from config.js or window)
+        const apiConfig = typeof API_CONFIG !== 'undefined' ? API_CONFIG : (typeof window.API_CONFIG !== 'undefined' ? window.API_CONFIG : null);
+        
+        if (!apiConfig) {
             console.warn('⚠️ API_CONFIG not defined, using fallback');
             if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
             const response = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : 'Thanks for your message! I can help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨';
@@ -895,17 +920,17 @@ window.sendChatMessage = async function() {
         }
         
         // If API key is set, use real AI
-        if (API_CONFIG && API_CONFIG.apiKey) {
+        if (apiConfig && apiConfig.apiKey) {
             console.log('🌙 Using Gemini API for chat');
             
             let response;
             let data;
             
             // Check if using Google Gemini API
-            if (API_CONFIG.apiType === 'google' || API_CONFIG.endpoint.includes('generativelanguage.googleapis.com')) {
+            if (apiConfig.apiType === 'google' || apiConfig.endpoint.includes('generativelanguage.googleapis.com')) {
                 console.log('🌙 Using Google Gemini API...');
                 // Google Gemini API format
-                const apiUrl = `${API_CONFIG.endpoint}?key=${API_CONFIG.apiKey}`;
+                const apiUrl = `${apiConfig.endpoint}?key=${apiConfig.apiKey}`;
                 
                 const requestBody = {
                     contents: [{
@@ -1056,14 +1081,14 @@ User question: ${message}`
                 }
             } else {
                 // OpenAI API format (fallback)
-                response = await fetch(API_CONFIG.endpoint, {
+                response = await fetch(apiConfig.endpoint, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${API_CONFIG.apiKey}`
+                        'Authorization': `Bearer ${apiConfig.apiKey}`
                     },
                     body: JSON.stringify({
-                        model: API_CONFIG.model,
+                        model: apiConfig.model,
                         messages: [
                             {
                                 role: 'system',
@@ -1298,6 +1323,8 @@ function setupAPIKey() {
         userState.apiKey = apiKey.trim();
         if (typeof API_CONFIG !== 'undefined') {
             API_CONFIG.apiKey = apiKey.trim();
+        } else if (typeof window.API_CONFIG !== 'undefined') {
+            window.API_CONFIG.apiKey = apiKey.trim();
         }
         saveUserState();
         alert('API key saved! You can now use AI-powered chat.');
