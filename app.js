@@ -267,12 +267,12 @@ function initHoroscopeButton() {
         
         newBtn.addEventListener('click', function() {
             // Check premium/limits
-    if (!canUseFeature('horoscope')) {
-        alert(`You've reached your daily limit of ${userState.horoscopeLimit} horoscopes. Upgrade to Premium for unlimited access!`);
-        document.getElementById('premium-modal').style.display = 'block';
-        return;
-    }
-    
+            if (!canUseFeature('horoscope')) {
+                alert(`You've reached your daily limit of ${userState.horoscopeLimit} horoscopes. Upgrade to Premium for unlimited access!`);
+                document.getElementById('premium-modal').style.display = 'block';
+                return;
+            }
+            
             const sign = document.getElementById('horoscope-sign').value;
             const resultBox = document.getElementById('horoscope-result');
             
@@ -286,6 +286,7 @@ function initHoroscopeButton() {
             if (userState.tier === 'free') {
                 userState.horoscopeCount++;
                 saveUserState();
+                updateUI();
             }
             
             const messages = horoscopes[sign];
@@ -295,12 +296,25 @@ function initHoroscopeButton() {
             resultBox.innerHTML = `
                 <div class="horoscope-text">
                     <h3 style="color: #a8d8ff; margin-bottom: 15px;">${signData.symbol} ${signData.name} - Daily Horoscope</h3>
-                    <p>${randomMessage}</p>
+                    <p style="font-size: 1.1em; line-height: 1.8;">${randomMessage}</p>
                     ${userState.tier === 'free' ? '<p style="margin-top: 15px; color: #a8d8ff; font-size: 0.9em;">💎 Upgrade to Premium for AI-enhanced personalized horoscopes!</p>' : ''}
                 </div>
             `;
             resultBox.classList.add('show');
+            
+            // Scroll to result
+            setTimeout(() => {
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
         });
+    }
+}
+
+// Initialize horoscope button
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHoroscopeButton);
+} else {
+    initHoroscopeButton();
 }
 
 // Zodiac card click functionality
@@ -1653,4 +1667,3 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
-
