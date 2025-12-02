@@ -646,40 +646,25 @@
                         
                         console.log('Sending message:', message);
                         
-                        // Call sendChatMessage if available, otherwise use fallback
+                        // Call sendChatMessage - wait for it to be available if needed
                         if (window.sendChatMessage) {
                             window.sendChatMessage();
                         } else {
-                            console.error('sendChatMessage function not available, using fallback');
-                            // Fallback: add message directly
-                            if (chatInput) {
-                                const messagesContainer = document.getElementById('chat-messages');
-                                if (messagesContainer) {
-                                    // Add user message
-                                    const userMsg = document.createElement('div');
-                                    userMsg.className = 'message user-message';
-                                    userMsg.innerHTML = `
-                                        <div class="message-avatar">👤</div>
-                                        <div class="message-content"><p>${message}</p></div>
-                                    `;
-                                    messagesContainer.appendChild(userMsg);
-                                    
-                                    // Add bot response
-                                    setTimeout(() => {
-                                        const botMsg = document.createElement('div');
-                                        botMsg.className = 'message bot-message';
-                                        botMsg.innerHTML = `
-                                            <div class="message-avatar"><img src="image copy.png" alt="Bot"></div>
-                                            <div class="message-content"><p>Thanks for your message! I'm here to help with astrology questions. Try asking about horoscopes, zodiac signs, or compatibility! ✨</p></div>
-                                        `;
-                                        messagesContainer.appendChild(botMsg);
-                                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                                    }, 500);
-                                    
-                                    chatInput.value = '';
-                                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                            // Wait a bit for app.js to load, then try again
+                            console.log('⏳ Waiting for sendChatMessage to be available...');
+                            let attempts = 0;
+                            const checkFunction = setInterval(() => {
+                                attempts++;
+                                if (window.sendChatMessage) {
+                                    clearInterval(checkFunction);
+                                    console.log('✅ sendChatMessage now available, calling it...');
+                                    window.sendChatMessage();
+                                } else if (attempts > 20) {
+                                    clearInterval(checkFunction);
+                                    console.error('❌ sendChatMessage not available after waiting. Please refresh the page.');
+                                    alert('Chat functionality is still loading. Please refresh the page if this persists.');
                                 }
-                            }
+                            }, 50);
                         }
                     };
                 } else {

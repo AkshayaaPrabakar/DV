@@ -1044,6 +1044,7 @@ User question: ${message}`
         }
     }
 };
+} // End of sendChatMessage definition
 
 window.addChatMessage = function(text, type) {
     const messagesContainer = document.getElementById('chat-messages');
