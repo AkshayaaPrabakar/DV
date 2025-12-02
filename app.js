@@ -1134,13 +1134,12 @@ User question: ${message}`
         console.error('❌ Chat error:', error);
         if (window.removeTypingIndicator && typingId) window.removeTypingIndicator(typingId);
         if (window.addChatMessage) {
-            // Just use fallback response directly - no error message
+            // Just use fallback response directly - no error messages
             const fallbackResponse = window.generateAstrologyResponse ? window.generateAstrologyResponse(message) : null;
             if (fallbackResponse) {
                 window.addChatMessage(fallbackResponse, 'bot');
             } else {
-                // Only show error if no fallback available
-                window.addChatMessage('I can help with astrology questions! Try asking about horoscopes, zodiac signs, compatibility, or birth charts.', 'bot');
+                window.addChatMessage('I can help with astrology questions! What would you like to know?', 'bot');
             }
         }
     }
