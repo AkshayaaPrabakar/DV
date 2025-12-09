@@ -1291,7 +1291,7 @@ window.generateAstrologyResponse = function(message) {
     } else if (lowerMessage.includes('compatibility') || lowerMessage.includes('relationship')) {
         return '**Astrological Compatibility** is based on how well different zodiac signs work together based on their elements, qualities, and planetary rulers.\n\n**Element Compatibility:**\n- Fire signs (Aries, Leo, Sagittarius) work well with Air signs (Gemini, Libra, Aquarius)\n- Earth signs (Taurus, Virgo, Capricorn) work well with Water signs (Cancer, Scorpio, Pisces)\n\nCheck your compatibility with others in the "Compatibility" tab! You can also get detailed relationship advice in the "Relationship Advice" section. 💕';
     } else if (lowerMessage.includes('mercury') || lowerMessage.includes('retrograde')) {
-        return '**Mercury Retrograde** occurs when Mercury appears to move backward in the sky (about 3-4 times per year). During this time:\n\n⚠️ Communication can be disrupted\n📱 Technology may malfunction\n🚗 Travel plans might change\n📝 Contracts and agreements need extra review\n\nHowever, it\'s also a great time for reflection, revisiting old projects, and reconnecting with people from your past!\n\nCheck the "Mercury Retrograde" tab for current status and detailed advice! ☿';
+        return '**Mercury Retrograde** occurs when Mercury appears to move backward in the sky (about 3-4 times per year). During this time:\n\n⚠️ Communication can be disrupted\n📱 Technology may malfunction\n🚗 Travel plans might change\n📝 Contracts and agreements need extra review\n\nHowever, it\'s also a great time for reflection, revisiting old projects, and reconnecting with people from your past! ☿';
     } else if (lowerMessage.includes('zodiac') || lowerMessage.includes('sign') || lowerMessage.includes('what is my sign')) {
         return '**Zodiac Signs** are 12 astrological signs based on the position of the sun at the time of your birth. Each sign has unique traits, elements, and ruling planets:\n\n🔥 **Fire Signs:** Aries, Leo, Sagittarius - Passionate and energetic\n🌍 **Earth Signs:** Taurus, Virgo, Capricorn - Practical and grounded\n💨 **Air Signs:** Gemini, Libra, Aquarius - Intellectual and communicative\n💧 **Water Signs:** Cancer, Scorpio, Pisces - Emotional and intuitive\n\nTo find your sign, check your birth date:\n- If born between March 21-April 19, you\'re an Aries\n- If born between April 20-May 20, you\'re a Taurus\n- And so on...\n\nExplore all 12 zodiac signs in the "Zodiac Signs" tab! Click on any sign to learn detailed information! ⭐';
     } else if (lowerMessage.includes('birth chart') || lowerMessage.includes('chart')) {
@@ -1512,39 +1512,7 @@ if (document.readyState === 'loading') {
     initPremiumModal();
 }
 
-// Mercury Retrograde Tracker
-function updateMercuryStatus() {
-    const statusText = document.getElementById('mercury-status-text');
-    const today = new Date();
-    const currentMonth = today.getMonth() + 1;
-    const currentDay = today.getDate();
-    
-    // Simulated Mercury Retrograde periods (these would be actual dates in a real app)
-    const retrogradePeriods = [
-        { start: { month: 1, day: 1 }, end: { month: 1, day: 20 } },
-        { start: { month: 5, day: 1 }, end: { month: 5, day: 25 } },
-        { start: { month: 9, day: 1 }, end: { month: 9, day: 23 } }
-    ];
-    
-    let isRetrograde = false;
-    let nextRetrograde = null;
-    
-    for (let period of retrogradePeriods) {
-        if ((currentMonth === period.start.month && currentDay >= period.start.day) ||
-            (currentMonth === period.end.month && currentDay <= period.end.day)) {
-            isRetrograde = true;
-            break;
-        }
-    }
-    
-    if (isRetrograde) {
-        statusText.innerHTML = '<span style="color: #ff6b6b;">⚠️ Mercury is Currently Retrograde</span><br><small>Be extra careful with communication and technology</small>';
-    } else {
-        statusText.innerHTML = '<span style="color: #4ade80;">✓ Mercury is Direct</span><br><small>Good time for new beginnings and important decisions</small>';
-    }
-}
-
-updateMercuryStatus();
+// Mercury Retrograde Tracker - Removed
 
 // Data Visualization Charts
 function drawMonetizationChart() {
